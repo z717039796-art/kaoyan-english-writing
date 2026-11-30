@@ -3240,6 +3240,37 @@ body::before { display:none; }
 .evidence-library .quiz-tag { background:var(--paper-wash); color:var(--paper-blue); }
 .evidence-library .quiz-chip.active { background:var(--paper-wash); color:var(--paper-blue); border-color:transparent; }
 .evidence-library .quiz-stat-num { color:var(--paper-blue); }
+.evidence-library .evidence-filters { display:grid; align-items:stretch; gap:12px; }
+.evidence-filter-row { display:flex; align-items:flex-start; gap:10px; }
+.evidence-filter-row > .quiz-filter-label { padding-top:7px; }
+.evidence-filter-options { align-items:center; flex-wrap:wrap; }
+.evidence-filter-options > .quiz-filter-label { padding-top:0; }
+.evidence-filter-options select {
+  max-width:100%; padding:6px 26px 6px 10px; border-radius:8px; border:1px solid var(--paper-line);
+  background:var(--paper-card); color:var(--paper-ink); font:inherit; font-size:13px;
+}
+.evidence-chip-count { margin-left:6px; font-size:11px; opacity:.78; font-variant-numeric:tabular-nums; }
+.evidence-results { display:flex; align-items:baseline; gap:10px; color:var(--paper-muted); font-size:13px; margin:0 0 9px; }
+.evidence-results strong { color:var(--paper-ink); font-size:15px; }
+.evidence-case-copy { flex:1; min-width:0; overflow-wrap:anywhere; }
+.evidence-library .evidence-case-tags { flex-wrap:wrap; justify-content:flex-end; }
+.evidence-library .evidence-paper-tag { color:var(--paper-rust); }
+.evidence-angles { display:grid; gap:9px; padding-top:16px; }
+.evidence-library .evidence-point { margin:0; padding:8px 9px; }
+.evidence-angle-content { min-width:0; }
+.evidence-angle-meta { display:flex; align-items:baseline; flex-wrap:wrap; gap:2px 9px; font-size:12px; color:var(--paper-muted); margin-bottom:4px; }
+.evidence-angle-meta strong { color:var(--paper-blue); }
+.evidence-angle-text { line-height:1.8; overflow-wrap:anywhere; }
+@media(max-width:720px) {
+  .evidence-library .evidence-filters { padding:13px; }
+  .evidence-filter-row:first-child { display:grid; gap:6px; }
+  .evidence-filter-row:first-child > .quiz-filter-label { padding-top:0; }
+  .evidence-library .quiz-card-header { display:grid; grid-template-columns:auto minmax(0,1fr) auto; gap:5px 10px; padding:13px; }
+  .evidence-library .evidence-case-tags { grid-area:2 / 2; justify-content:flex-start; }
+  .evidence-library .evidence-case-tags:empty { display:none; }
+  .evidence-library .quiz-card-toggle { grid-area:1 / 3; }
+  .evidence-library .quiz-card-answer { padding-inline:12px; }
+}
 .home-hero h1, .page-title, .quiz-title { font-family:var(--study-serif); }
 .home-hero { padding-top:42px; }
 .home-hero h1 { font-size:clamp(38px,4.5vw,65px); }
@@ -3604,7 +3635,8 @@ function rememberChapter() {
 
 function navigate(page, chapterIdx, tab) {
   if(evidenceTrail) {
-    evidenceCategory = evidenceTrail.previousCategory;
+    evidenceTopic = evidenceTrail.previousTopic;
+    evidenceMedium = evidenceTrail.previousMedium;
     evidenceTrail = null;
   }
   document.querySelector('.paper-menu').open = false;
@@ -5898,12 +5930,179 @@ let quizSubTab = 'real';
 let yatiExpanded = {};
 let chapterSubTab = 'questions';
 
-let evidenceCategory = 'all';
+let evidenceTopic = 'all';
+let evidenceMedium = 'all';
 let evidenceSearch = '';
 let evidenceExpanded = {};
 let evidenceTrail = null;
-const libraryItems = evidenceData.flatMap(group => group.items.map(item => ({...item, chapter:group.chapter})))
+const libraryItems = evidenceData.flatMap(group => group.items.map(item => ({...item, chapter:group.chapter, chapterIndex:group.chapterIdx})))
   .map((item, key) => ({...item, key}));
+// 补充条目的来源绑定题库 ID；每个用法独立标注论点，资料不复制试卷题干。
+const evidenceSupplements = [
+  ['《送别》', '李叔同', [
+    ['work',226,'艺术作品的三个层次：旋律与歌词是艺术语言；经由这些语言呈现的送别场景是艺术形象；由一次离别想到人生的聚散和时光流逝，则进入作品的意蕴。'],
+    ['teaching',227,'知识、审美与演唱相结合：先听乐句的舒缓与收束，再结合歌词感受离别，请学生试唱并比较不同的句尾处理。气息与乐句处理就不只是技巧练习，而是表现对离别情感的理解。'],
+    ['creation',225,'艺术修养如何进入演唱：要理解词中的惜别之情，也要处理气息、咬字与乐句衔接。情感理解决定如何处理技术，技术让理解变成可听见的表现。']]],
+  ['《二泉映月》', '阿炳', [
+    ['life',21,'从生活体验到音乐表达：与其复述阿炳的经历，不如写二胡的音色与起伏的旋律如何把个人对生活的感受转化为他人也能聆听和体会的音乐形象。'],
+    ['work',226,'艺术语言如何塑造形象：二胡如泣如诉的音色与婉转起伏的旋律并非人物小传，却能让听众感到饱经磨难的情绪，并进一步体会悲凉与坚韧。'],
+    ['teaching',227,'从听音响到理解作品：先请学生描述音色与旋律起伏，再结合作者经历讨论不同的情感解读。评价时让学生指出是哪个听觉细节支持自己的判断。']]],
+  ['《命运交响曲》', '贝多芬', [
+    ['reception',20,'审美期待会被引导和调整：开头鲜明的短动机让听众期待它再次出现，后续的展开与力度变化又改变原有预期。期待不是听前一次性形成的，也会在聆听中不断更新。'],
+    ['forms',213,'音乐的时间性与表现边界：动机反复发展，力度和音响效果变化，使听众在连续聆听中感到紧张、抗争与振奋；但它不能像文学叙事那样明确交代事件的起因、经过和结果。']]],
+  ['《黄河大合唱》', '冼星海（曲）、光未然（词）', [
+    ['development',224,'艺术自律性与他律性：作品的抗战主题体现社会历史对艺术的影响；时代内容又必须通过旋律、节奏、声部和乐章结构组织为音乐，而不是把历史陈述直接当成音乐。'],
+    ['creation',225,'艺术家的人文修养：把对人民苦难的关切和民族抗争的情感化为音乐构思，说明人文修养不只是掌握历史知识，也落实在艺术家如何理解现实、选择题材和表达情感。']]],
+  ['《清明上河图》', '张择端', [
+    ['work',203,'长卷的形式组织：运用散点透视在长卷中组织景物，让街市、交通和人物活动可以在连续展卷中被观看，画面繁而不乱。可用来说明构图怎样服务于内容。'],
+    ['reception',212,'艺术接受的过程性：画卷先吸引观者的注意，继而让人带着期待观察市井图景，最后联系生活和历史经验去理解北宋的社会风貌。看见画面和理解画面并非同一环节。']]],
+  ['《蒙娜丽莎》', '达·芬奇', [
+    ['work',210,'物质媒介与艺术语言：画布、颜料和画笔是使绘画得以实现的物质材料与工具；线条、明暗、色彩是画家组织画面、表情达意的艺术语言。两者共同使构思成为可见的作品。']]],
+  ['《义勇军进行曲》', '聂耳（曲）、田汉（词）', [
+    ['life',21,'艺术反过来作用于生活：有力的进行曲节奏和昂扬旋律把时代处境转化为可传唱的共同情感，使作品不靠说教也能对社会生活产生影响。'],
+    ['forms',208,'音乐体裁与使用场景：有明确重拍和整齐节奏的进行曲便于形成集体步调；用于歌唱时，同样可以凭借这种节奏组织形成鲜明的号召力。']]],
+  ['《哈姆雷特》', '莎士比亚', [
+    ['forms',207,'悲剧体裁的表现方式：可以围绕人物冲突及其悲剧后果，说明戏剧怎样借情节集中表现人物处境和人性的复杂，而不只是把“结局不幸”当作悲剧的全部。']]],
+  ['孔乙己', '鲁迅《孔乙己》', [
+    ['life',21,'艺术不是对生活的复写：不愿脱下长衫的细节一方面让这个人物具有可记住的个性，另一方面让读者看见旧式读书人的社会处境。由个别照见一般，正是艺术加工高于生活照搬的地方。']]],
+  ['《寒江独钓图》', '马远', [
+    ['work',211,'典型与意境的区别：论典型时看一个具体人物如何折射普遍社会意义；论这幅画的意境时，从独钓的形象和大片留白如何引出空寂的情境谈起，不必把它硬套为典型人物。']]],
+  ['巴赫', '', [
+    ['creation',205,'艺术才能与专业积累：管风琴演奏、教会合唱及不同体裁的写作实践，为巴赫组织音乐材料提供了基础。可用来说明艺术家的创造力不只来自灵感，也来自长期的专业训练。']]],
+  ['《白毛女》', '舞剧', [
+    ['forms',213,'音乐与舞蹈如何融合：用速度、力度和情绪的变化为动作提供节奏基础与情感基调，舞蹈再把人物的痛苦、反抗和希望转成可见的动作形象。两种艺术语言各自承担不同任务，共同塑造人物。']]],
+  ['《流水》', '古琴曲', [
+    ['life',213,'哲学观念与音乐审美：乐曲用节奏和旋律描绘流水由舒缓到奔流的不同状态。可以从模仿自然再写到人与自然相互交融的审美追求，说明哲学观念如何通过音乐语言呈现。']]],
+  ['古琴艺术', '传统器乐', [
+    ['development',199,'雅的审美要求：从古琴的听赏入手，说明有些作品需要反复聆听与品味，不只追求直接的感官效果；这不是把乐器或听众分出高低。']]],
+  ['《高山流水》', '古琴曲（作答示例）', [
+    ['teaching',227,'跨艺术比较教学：一边听旋律和节奏怎样呈现流水的动态，一边看山水画如何用线条和构图组织空间。再请学生画出聆听时形成的意象，并说明选择某种线条的听觉根据。']]],
+  ['《茉莉花》', '民歌', [
+    ['development',199,'通俗不等于低俗：曲调简洁、易于传唱，能让普通听众进入民歌所表现的日常情感；贴近日常和便于流传，本身可以是作品的艺术价值。']]],
+  ['《定军山》', '早期中国电影', [
+    ['forms',195,'戏曲与电影的跨门类结合：固定机位记录请缨、舞刀等戏曲片段，保留舞台表演范式，又借助摄影使现场表演能被记录和重新观看。适合谈早期跨媒介转化。']]],
+  ['京剧', '中国戏曲', [
+    ['forms',200,'戏曲的综合性：唱念做打分担声音、语言、动作和表演任务，脸谱、服饰与伴奏同时参与塑造角色。可据此解释综合艺术不是把几种技艺简单相加。'],
+    ['development',200,'继承与创新：从徽班进京吸收各地戏曲，到唱念做打并重、剧目和形式多样，说明传统艺术可以在保留基本表演规律的同时吸收和调整表现手段。']]],
+  ['四大徽班', '三庆、四喜、春台、和春', [
+    ['development',217,'交流如何推动艺术发展：徽班进京让不同班社在同一演出环境中交流，在唱腔、剧目和表演方面相互吸纳。用来说明一种艺术门类的形成离不开传播环境和表演实践。']]],
+  ['音乐剧', '例：《音乐之声》《悲惨世界》', [
+    ['forms',218,'现代综合艺术：音乐剧把歌唱、舞蹈、表演和舞台技术组织在同一演出中。论述时可写清歌唱、动作、剧情和舞台手段怎样共同服务于人物与情节。'],
+    ['teaching',227,'小组编排是主动的审美体验：让学生分工完成演唱、动作和剧情衔接，并解释为什么为人物选择某种音乐处理。这样既能练技能，也能检验对情境和情感的理解。']]],
+  ['《玩偶之家》', '易卜生', [
+    ['life',216,'现实主义戏剧如何关照社会：不必概述作家生平，可以从人物、家庭关系和戏剧冲突切入，说明剧作如何把社会问题放进具体人物的处境，使观众通过看戏感受到现实矛盾。']]],
+  ['莎士比亚', '戏剧与诗歌', [
+    ['development',193,'创作风格与突破规范：答文提到莎士比亚重视自然的表演、多线情节和悲喜交织。可用来说明艺术家的创作不只是遵从既定形式，也能通过组织情节和冲突打开表现空间。']]],
+  ['《布兰登堡协奏曲》', '巴赫', [
+    ['forms',205,'器乐艺术的媒介：用巴赫的器乐作品说明，音乐不依赖台词或画面，也可以通过音响材料及其组织建立可听见的形式。答题时可与同一作家的宗教合唱对照，不把体裁和媒介混为一谈。']]],
+  ['《马太受难曲》', '巴赫', [
+    ['reception',205,'接受史会影响艺术史：以作品在作曲家去世后重新上演、听众重新认识巴赫为切口，说明传播、演出和接受活动会改变一部作品的能见度和后来的评价。']]],
+  ['阿炳', '华彦钧', [
+    ['creation',214,'专业积累与人生经验：从早年的器乐学习和后来的演奏实践切入，说明技术给了艺术家表达生活经历的手段；落点应是经历如何变成音乐，而不是把苦难本身当作作品价值。']]],
+  ['《春游》', '李叔同', [
+    ['development',220,'学堂乐歌与音乐实践：从《春游》的三部合唱形式切入，说明近代学校音乐活动既是歌曲的使用场景，也是引入和推广新的演唱形式的渠道。']]],
+  ['《费加罗的婚礼》', '莫扎特', [
+    ['forms',14,'歌剧的综合性：以莫扎特的歌剧为例，说明声乐和器乐并不是附加在戏剧上的装饰，而是与舞台人物、剧情共同推进表演。比起只记作品名称，答到各门类怎样分工更有效。']]],
+  ['艺术歌曲', '例：德奥浪漫主义艺术歌曲', [
+    ['forms',191,'歌词、旋律与钢琴伴奏的关系：三者共同表现抒情内容，不能把伴奏只理解为给歌唱打拍子。适合与以便于传唱为特色的民歌作比较，比较的是语言和体裁，不是价值高低。'],
+    ['life',191,'艺术形态与接受群体：从押题卷中艺术歌曲的传播与特定听众的审美需求切入，说明新听众和传播场景可以影响一种艺术体裁的发展。']]],
+  ['民间舞蹈', '民俗与舞蹈', [
+    ['life',15,'艺术生长于民间生活：即兴动作、歌唱和扇子手帕等道具，把生活活动和集体情感转化为可表演的形式。可用来写艺术来源于生活，又并非照抄日常动作。']]],
+  ['中国古典舞', '舞蹈艺术', [
+    ['forms',209,'舞蹈的艺术语言：从外部身形、动作的力度和节奏，写人物的神态及内在情感如何通过身体可见；适合与主要以声音表现情绪的音乐作对照。']]],
+  ['越王勾践剑', '青铜工艺实例', [
+    ['work',196,'材料、工艺与造型：把青铜材料、铸造技术与器物的造型、结构联系起来，可说明工艺技术既是制作条件，也影响器物最终呈现出的形式美。']]],
+  ['中国园林与阿拉伯式园林', '园林艺术比较', [
+    ['work',210,'媒介制约艺术形式：园林的艺术形式不仅取决于构思，也受可获得的物质材料和地域条件影响。对照两种园林时，从材料如何参与空间组织出发，而不要只罗列风格差异。']]],
+  ['《格萨尔王传》', '藏族史诗', [
+    ['life',222,'艺术如何保存集体记忆：史诗通过口头叙述和代际传唱，让英雄故事及其中寄托的群体经验得以流传。可用来说明艺术是早期集体记忆和文化的载体。']]]
+];
+
+const evidenceTopics = {
+  life: '生活与社会',
+  creation: '创作与艺术家',
+  work: '作品语言与形象',
+  reception: '审美接受与功能',
+  forms: '门类比较与融合',
+  development: '发展、风格与雅俗',
+  teaching: '音乐教学与美育'
+};
+const evidenceMedia = {
+  music: ['音乐', ['《黄河大合唱》', '《命运交响曲》', '合唱复调创作', '《幻想交响曲》', '《黄河船夫曲》', '小提琴协奏曲《梁山伯与祝英台》', '《义勇军进行曲》', '巴赫', '《送别》', '《二泉映月》', '赵元任', '《欢乐颂》', '《第九"合唱"交响曲》', '《梦见家和母亲》', '李叔同', '冼星海', '莫扎特', '贝多芬', '《白毛女》', '《流水》', '《高山流水》', '《茉莉花》', '《布兰登堡协奏曲》', '《马太受难曲》', '阿炳', '《春游》', '《费加罗的婚礼》', '艺术歌曲', '古琴艺术', '音乐剧']],
+  theatre: ['戏剧 / 戏曲', ['越剧《梁山伯与祝英台》', '《哈姆雷特》', '《牡丹亭》', '汤显祖', '《定军山》', '京剧', '四大徽班', '音乐剧', '《玩偶之家》', '莎士比亚', '《费加罗的婚礼》']],
+  dance: ['舞蹈', ['《白毛女》', '音乐剧', '民间舞蹈', '中国古典舞']],
+  visual: ['绘画 / 造型', ['《父亲》', '《寒江独钓图》', '《蒙娜丽莎》', '《清明上河图》', '达芬奇', '越王勾践剑', '中国园林与阿拉伯式园林']],
+  writing: ['文学', ['《立在地球边上放号》', '《天净沙·秋思》', '"春风又绿江南岸"', '孔乙己', '《红楼梦》', '《格萨尔王传》']],
+  film: ['影视', ['《风云儿女》', '《公民凯恩》', '《定军山》']]
+};
+const evidenceSearchAliases = {
+  '《命运交响曲》': '第五交响曲 第五“命运”交响曲',
+  '《第九"合唱"交响曲》': '第九交响曲 合唱交响曲',
+  '《布兰登堡协奏曲》': '布兰登堡协作曲',
+  '《玩偶之家》': '玩偶之家 易卜生 娜拉',
+  '《定军山》': '谭鑫培 黄忠',
+  '《白毛女》': '舞剧 跨门类 协同',
+  '《义勇军进行曲》': '国歌',
+  '《蒙娜丽莎》': '达芬奇 达·芬奇'
+};
+const evidenceCasesByName = new Map();
+const evidenceCasesByKey = new Map();
+const evidenceCaseByItem = new Map();
+const evidenceSourceById = new Map(yatiBank.flatMap(paper => paper.questions.map(q => [q.id, `${paper.name} · ${q.type}`])));
+
+function legacyEvidenceTopic(chapterIndex, point) {
+  const title = point.split('：', 1)[0];
+  if (title.includes('艺术与时代') || title.includes('时代精神') || /艺术来源于生活/.test(title)) return 'life';
+  if (/艺术接受|审美体验|审美教育|审美认识|共通美感|期待视野/.test(title)) return 'reception';
+  if (chapterIndex === 6 && /典型形象|典型性|蒙太奇/.test(title)) return 'work';
+  return ({1:'creation', 2:'reception', 3:'creation', 4:'work', 5:'reception', 6:'forms', 7:'development', 8:'development', 9:'reception', 10:'development', '-1':'creation'})[chapterIndex] ?? 'work';
+}
+
+function getOrCreateEvidenceCase(name, author, key) {
+  if (!evidenceCasesByName.has(name)) {
+    const item = {
+      key, name, author, tags:new Set(), points:[],
+      media:Object.keys(evidenceMedia).filter(id => evidenceMedia[id][1].includes(name))
+    };
+    evidenceCasesByName.set(name, item);
+    evidenceCasesByKey.set(key, item);
+  }
+  return evidenceCasesByName.get(name);
+}
+
+// 旧条目作为原始索引保留；同名案例仅在展示层合并，不改变讲义链接的旧索引。
+for (const item of libraryItems) {
+  const entry = getOrCreateEvidenceCase(item.name, item.author, item.key);
+  evidenceCaseByItem.set(item.key, entry.key);
+  if (item.author) entry.tags.add(item.author);
+  item.tags.forEach(tag => entry.tags.add(tag));
+  item.points.forEach((text, index) => {
+    entry.points.push({text, topic:legacyEvidenceTopic(item.chapterIndex, text), chapter:item.chapter, itemKey:item.key, index});
+  });
+}
+for (const [index, [name, author, angles]] of evidenceSupplements.entries()) {
+  const item = getOrCreateEvidenceCase(name, author, libraryItems.length + index);
+  if (!item.author && author) item.author = author;
+  angles.forEach(([topic, questionId, text]) => {
+    item.points.push({topic, text, source:evidenceSourceById.get(questionId), questionId});
+  });
+}
+const evidenceCases = [...evidenceCasesByName.values()];
+
+function getEvidenceResults() {
+  const query = evidenceSearch.toLowerCase();
+  const candidates = [];
+  for (const item of evidenceCases) {
+    if (evidenceMedium !== 'all' && !item.media.includes(evidenceMedium)) continue;
+    const caseMatch = !query || [item.name,item.author,evidenceSearchAliases[item.name] ?? '',...item.tags,...item.media.map(id => evidenceMedia[id][0])]
+      .some(value => value.toLowerCase().includes(query));
+    const points = item.points.filter(point => caseMatch ||
+      [point.text,point.source ?? '',point.chapter ?? '',evidenceTopics[point.topic]].some(value => value.toLowerCase().includes(query)));
+    if (points.length) candidates.push({item, points});
+  }
+  return candidates;
+}
+
 const handoutEvidenceRefs = {
   1: {
     '审美认识功能的含义（名词解释）': [2,'《黄河大合唱》',1,'借作品中的抗战生活与集体抗争形象，说明审美活动如何帮助听众认识社会历史。'],
@@ -5952,13 +6151,16 @@ function renderHandoutEvidence(title, cardNumber) {
 function openHandoutEvidence(key, pointIndex, cardNumber) {
   const item = libraryItems[key];
   if(!item) return;
-  const origin = {chapterIndex:state.currentChapter, cardNumber, key, pointIndex, previousCategory:evidenceCategory};
+  const caseKey = evidenceCaseByItem.get(key);
+  if (caseKey == null || item.points[pointIndex] == null) return;
+  const origin = {chapterIndex:state.currentChapter, cardNumber, key, pointIndex, previousTopic:evidenceTopic, previousMedium:evidenceMedium};
   navigate('evidence');
   evidenceTrail = origin;
-  evidenceCategory = item.chapter;
-  evidenceExpanded[key] = true;
+  evidenceTopic = legacyEvidenceTopic(item.chapterIndex, item.points[pointIndex]);
+  evidenceMedium = 'all';
+  evidenceExpanded[caseKey] = true;
   render();
-  const card = document.getElementById('evidence-' + key);
+  const card = document.getElementById('evidence-' + caseKey);
   card?.scrollIntoView({block:'start', behavior:'instant'});
   card?.querySelector('button')?.focus({preventScroll:true});
 }
@@ -5973,102 +6175,103 @@ function returnToHandoutEvidence() {
 }
 
 function renderEvidence() {
-  const allItems = libraryItems;
-
-  // 过滤
-  const filtered = allItems.filter(item => {
-    if(evidenceCategory !== 'all' && item.chapter !== evidenceCategory) return false;
-    if(evidenceSearch) {
-      const s = evidenceSearch.toLowerCase();
-      return item.name.toLowerCase().includes(s) ||
-             item.author.toLowerCase().includes(s) ||
-             item.tags.some(t => t.toLowerCase().includes(s)) ||
-             item.points.some(p => p.toLowerCase().includes(s));
-    }
-    return true;
-  });
-
-  // 章节列表
-  const chapters = evidenceData.filter(c => c.items.length > 0);
-
+  const candidates = getEvidenceResults();
+  const topicCounts = Object.fromEntries(Object.keys(evidenceTopics).map(id => [id, 0]));
+  for (const {points} of candidates) {
+    new Set(points.map(p => p.topic)).forEach(id => topicCounts[id]++);
+  }
+  const results = candidates.map(({item, points}) => ({
+    item, points:evidenceTopic === 'all' ? points : points.filter(p => p.topic === evidenceTopic)
+  })).filter(({points}) => points.length);
+  const countsText = `${results.length} 个案例`;
+  const activeLabel = evidenceTopic === 'all' ? '全部案例' : evidenceTopics[evidenceTopic];
+  const filterActive = evidenceTopic !== 'all' || evidenceMedium !== 'all' || !!evidenceSearch;
+  const trailName = evidenceTrail ? libraryItems[evidenceTrail.key].name : '';
   let html = `<div class="quiz-page evidence-library ${evidenceTrail ? 'from-handout' : ''}">
-    ${evidenceTrail ? `<div class="evidence-trail"><button class="study-button icon-with-label" type="button" onclick="returnToHandoutEvidence()">${uiIcon('left')}返回讲义中的考点</button><span class="evidence-trail-label">论据库 · ${escapeStudyText(libraryItems[evidenceTrail.key].name)}</span></div>` : ''}
+    ${evidenceTrail ? `<div class="evidence-trail"><button class="study-button icon-with-label" type="button" onclick="returnToHandoutEvidence()">${uiIcon('left')}返回讲义中的考点</button><span class="evidence-trail-label">论据库 · ${escapeStudyText(trailName)}</span></div>` : ''}
     <div class="quiz-header">
       <div>
         <h1 class="quiz-title">论据库</h1>
-        <div class="quiz-subtitle">按章节或关键词查找，了解同一作品在不同考点的用法。</div>
+        <div class="quiz-subtitle">先选你要论证的观点，再找能写进答案的例子。同一案例只显示一张卡。</div>
       </div>
       <div class="quiz-stats">
-        <div class="quiz-stat"><div class="quiz-stat-num">${allItems.length}</div><div class="quiz-stat-label">全部论据</div></div>
-        <div class="quiz-stat"><div class="quiz-stat-num">${filtered.length}</div><div class="quiz-stat-label">当前显示</div></div>
+        <div class="quiz-stat"><div class="quiz-stat-num">${evidenceCases.length}</div><div class="quiz-stat-label">全部案例</div></div>
+        <div class="quiz-stat"><div class="quiz-stat-num">${results.length}</div><div class="quiz-stat-label">当前显示</div></div>
       </div>
     </div>
-    <div class="quiz-filters">
-      <div class="quiz-filter-group">
-        <span class="quiz-filter-label">章节：</span>
-        <div class="quiz-filter-chips">
-          <button class="quiz-chip ${evidenceCategory==='all'?'active':''}" type="button" data-evidence-group="all" aria-pressed="${evidenceCategory==='all'}" onclick="setEvidenceChapter('all')">全部</button>
-          ${chapters.map(c => `<button class="quiz-chip ${evidenceCategory===c.chapter?'active':''}" type="button" data-evidence-group="${c.chapter}" aria-pressed="${evidenceCategory===c.chapter}" onclick="setEvidenceChapter(this.dataset.evidenceGroup)">${shortChapterName(c.chapter)}</button>`).join('')}
+    <div class="quiz-filters evidence-filters">
+      <div class="evidence-filter-row">
+        <span class="quiz-filter-label" id="evidence-topic-label">论述用途</span>
+        <div class="quiz-filter-chips" role="group" aria-labelledby="evidence-topic-label">
+          ${[['all', '全部'], ...Object.entries(evidenceTopics)].map(([id,label]) => `<button class="quiz-chip ${evidenceTopic===id?'active':''}" type="button" data-evidence-topic="${id}" aria-pressed="${evidenceTopic===id}" onclick="setEvidenceTopic(this.dataset.evidenceTopic)">${label}<span class="evidence-chip-count">${id==='all'?candidates.length:topicCounts[id]}</span></button>`).join('')}
         </div>
       </div>
+      <div class="evidence-filter-row evidence-filter-options">
+        <label class="quiz-filter-label" for="evidence-medium">艺术门类</label>
+        <select id="evidence-medium" onchange="setEvidenceMedium(this.value)">
+          <option value="all">全部门类</option>
+          ${Object.entries(evidenceMedia).map(([id,[label]]) => `<option value="${id}" ${evidenceMedium===id?'selected':''}>${label}</option>`).join('')}
+        </select>
+        ${filterActive ? '<button class="quiz-chip" type="button" onclick="resetEvidenceFilters()">清除筛选</button>' : ''}
+      </div>
     </div>
+    <div class="evidence-results" aria-live="polite"><strong>${activeLabel}</strong><span>${countsText}</span></div>
     <div class="quiz-list">`;
 
-  if(filtered.length === 0) {
-    html += `<div class="quiz-empty">没有找到匹配的例子</div>`;
-  } else {
-    filtered.forEach((item, idx) => {
-      const isExpanded = !!evidenceExpanded[item.key];
-      const linked = evidenceTrail?.key === item.key;
-      html += `<div class="quiz-card ${isExpanded?'expanded':''} ${linked?'evidence-selected':''}" id="evidence-${item.key}">
-        <button type="button" class="quiz-card-header" aria-expanded="${isExpanded}" aria-controls="evidence-answer-${item.key}" onclick="toggleEvidence(${item.key})">
-          <span class="quiz-card-num">${idx+1}</span>
-          <span style="flex:1;">
-            <span class="quiz-card-question">${item.name}</span>
-            <span class="evidence-author">${item.author}</span>
-          </span>
-          <span class="quiz-card-tags"><span class="quiz-tag chapter">${shortChapterName(item.chapter)}</span></span>
-          <span class="quiz-card-toggle" aria-hidden="true">${uiIcon('down')}</span>
-        </button>
-        <div class="quiz-card-answer" id="evidence-answer-${item.key}" ${isExpanded ? '' : 'hidden'}>
-          <div style="padding-top:16px;padding-bottom:8px;">
-            <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px;">`;
-      item.tags.forEach(tag => {
-        html += `<span class="quiz-tag type">${tag}</span>`;
-      });
-      html += `</div>
-            <div class="quiz-answer-text">`;
-      item.points.forEach((point, pIdx) => {
-        html += `<div class="evidence-point ${linked && pIdx === evidenceTrail.pointIndex ? 'evidence-point-linked' : ''}">
-          <span class="evidence-point-marker" aria-hidden="true"></span><span>${point}</span>
-        </div>`;
-      });
-      html += `</div>
-          </div>
-        </div>
-      </div>`;
-    });
+  if (!results.length) html += '<div class="quiz-empty">没有匹配的案例。可以换个关键词，或清除筛选。</div>';
+  for (const [idx, {item,points}] of results.entries()) {
+    const isExpanded = !!evidenceExpanded[item.key];
+    const linked = evidenceTrail && evidenceCaseByItem.get(evidenceTrail.key) === item.key;
+    const hasPaperSource = points.some(p => p.source);
+    html += `<article class="quiz-card ${isExpanded?'expanded':''} ${linked?'evidence-selected':''}" id="evidence-${item.key}">
+      <button type="button" class="quiz-card-header" aria-expanded="${isExpanded}" aria-controls="evidence-answer-${item.key}" onclick="toggleEvidence(${item.key})">
+        <span class="quiz-card-num">${idx+1}</span>
+        <span class="evidence-case-copy">
+          <span class="quiz-card-question">${escapeStudyText(item.name)}</span>
+          <span class="evidence-author">${[item.author, `${points.length} 个用法`].filter(Boolean).map(escapeStudyText).join(' · ')}</span>
+        </span>
+        <span class="quiz-card-tags evidence-case-tags">${item.media.slice(0,2).map(id => `<span class="quiz-tag chapter">${evidenceMedia[id][0]}</span>`).join('')}${hasPaperSource ? '<span class="quiz-tag evidence-paper-tag">押题卷补充</span>' : ''}</span>
+        <span class="quiz-card-toggle" aria-hidden="true">${uiIcon('down')}</span>
+      </button>
+      <div class="quiz-card-answer" id="evidence-answer-${item.key}" ${isExpanded ? '' : 'hidden'}>
+        <div class="evidence-angles">${points.map(point => {
+          const highlight = linked && point.itemKey === evidenceTrail.key && point.index === evidenceTrail.pointIndex;
+          return `<div class="evidence-point ${highlight?'evidence-point-linked':''}">
+            <span class="evidence-point-marker" aria-hidden="true"></span>
+            <div class="evidence-angle-content"><div class="evidence-angle-meta"><strong>${evidenceTopics[point.topic]}</strong>${point.source ? `<span>${escapeStudyText(point.source)}</span>` : point.chapter ? `<span>${escapeStudyText(shortChapterName(point.chapter))}</span>` : ''}</div><div class="evidence-angle-text">${escapeStudyText(point.text)}</div></div>
+          </div>`;
+        }).join('')}</div>
+      </div>
+    </article>`;
   }
-
-  html += `</div></div>`;
-  return html;
+  return html + '</div></div>';
 }
 
-function setEvidenceChapter(chapter) {
-  evidenceCategory = chapter;
+function setEvidenceTopic(topic) {
+  evidenceTopic = topic;
   render();
-  [...document.querySelectorAll('[data-evidence-group]')].find(el => el.dataset.evidenceGroup === chapter)?.focus({preventScroll:true});
+  document.querySelector(`[data-evidence-topic="${topic}"]`)?.focus({preventScroll:true});
+}
+
+function setEvidenceMedium(medium) {
+  evidenceMedium = medium;
+  render();
+  document.getElementById('evidence-medium')?.focus({preventScroll:true});
+}
+
+function resetEvidenceFilters() {
+  evidenceTopic = 'all';
+  evidenceMedium = 'all';
+  evidenceSearch = '';
+  document.getElementById('searchInput').value = '';
+  render();
+  document.querySelector('[data-evidence-topic="all"]')?.focus({preventScroll:true});
 }
 
 function toggleEvidence(key) {
   evidenceExpanded[key] = !evidenceExpanded[key];
   render();
   document.querySelector('#evidence-' + key + ' button')?.focus({preventScroll:true});
-}
-
-function searchEvidence(value) {
-  evidenceSearch = value;
-  render();
 }
 
 // ===== 题库渲染 =====
@@ -6290,7 +6493,7 @@ function render({selectorLeft, revealChapter = false} = {}) {
     else el.removeAttribute('aria-current');
   });
   const input = document.getElementById('searchInput');
-  input.placeholder = state.page === 'quiz' ? '搜索真题、押题…' : state.page === 'evidence' ? '搜索论据…' : '搜索题目、知识点…';
+  input.placeholder = state.page === 'quiz' ? '搜索真题、押题…' : state.page === 'evidence' ? '搜作品、考点或押题卷…' : '搜索题目、知识点…';
   input.setAttribute('aria-label', input.placeholder.replace('…',''));
 }
 

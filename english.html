@@ -214,112 +214,127 @@ td:first-child { font-family:Georgia,var(--serif); }
 }
 @media(max-width:360px) { .brand-name { font-size:12px; } .brand { gap:6px; } .search input { font-size:12px; padding-left:30px; } .search > .icon { left:9px; width:15px; height:15px; } }
 
-/* The start screen leads with practice; reading and recall keep their existing layouts. */
-.training-home {
-  --trend-surface:#413cdb; --trend-label:#625ee9; --trend-grid:#ffffff50;
-  --trend-line:#fff; --trend-dot:#ffeb59; --trend-cta:#191747;
-  --bars-surface:#ffeddf; --bars-label:#ffdabd; --bars-ink:#241834; --bars-tag:#743d24;
-  --bars-grid:#9588a264; --chart-orange:#fb9446; --chart-purple:#8061e8;
-  --tool-wash:#eeebff; --tool-ink:#413cce; --tool-warm:#fff0e4; --tool-warm-ink:#a44b15;
-  width:min(100%,1536px); margin:0 auto; padding:0 var(--gutter);
+
+/* English writing workspace */
+:root {
+  --paper:#fafcff; --sheet:#fff; --wash:#f0f6ff; --wash-strong:#e4efff;
+  --ink:#172846; --text:#304664; --muted:#485e7c; --accent:#2458b9;
+  --line:#d9e4f3; --rule:#a2b9dd; --gold:#875018; --gold-line:#dd8b30;
+  --hero:#d6e8ff; --hero-ink:#152e58; --hero-muted:#344e76; --hero-cta:#2458b9; --hero-cta-ink:#fff; --hero-cta-hover:#1c4694;
+  --recall:#ffe5a2; --recall-ink:#463011; --module-warm:#fff3df;
 }
-:root[data-theme=dark] .training-home {
-  --trend-surface:#443fca; --trend-label:#6762df;
-  --bars-surface:#332637; --bars-label:#573a3f; --bars-ink:#fff1f3; --bars-tag:#ffd0b6;
-  --bars-grid:#cbafcb55; --chart-orange:#ffa359; --chart-purple:#a88bfc;
-  --tool-wash:#322e58; --tool-ink:#c9bbff; --tool-warm:#463040; --tool-warm-ink:#ffc097;
+:root[data-theme=dark] {
+  --paper:#111f1b; --sheet:#182a24; --wash:#203830; --wash-strong:#29463b;
+  --ink:#ebf7f0; --text:#d4e8dd; --muted:#b1c9bd; --accent:#9ce1c8;
+  --line:#36564a; --rule:#598173; --hero:#223757; --hero-ink:#eff6ff; --hero-muted:#c9dbf4; --hero-cta:#c1d9ff; --hero-cta-ink:#152e58; --hero-cta-hover:#e6f0ff;
+  --on-accent:#13352a; --recall:#544128; --recall-ink:#ffe6b3; --module-warm:#362d20;
 }
-.training-intro { display:flex; align-items:center; justify-content:space-between; gap:24px; padding:clamp(29px,2.2vw,34px) 8px clamp(34px,3.38vw,52px) 14px; }
-.training-intro h1 { margin:0; color:var(--ink); font:800 clamp(39px,4.15vw,64px)/1.2 var(--sans); letter-spacing:-.025em; }
-.training-intro p { margin:8px 0 0; color:var(--muted); font-size:clamp(15px,1.55vw,24px); line-height:1.5; }
-.training-progress { display:inline-flex; align-items:center; justify-content:center; gap:10px; min-height:58px; padding:8px clamp(14px,1.75vw,26px); border:1.5px solid var(--accent); border-radius:15px; background:var(--sheet); color:var(--ink); font-size:clamp(15px,1.37vw,21px); font-weight:750; white-space:nowrap; }
-.training-progress .icon { color:var(--accent); width:1.55em; height:1.55em; }
-.training-progress:hover { background:var(--wash); }
-.training-board { display:grid; grid-template-columns:minmax(0,2.55fr) minmax(0,1fr); align-items:stretch; gap:clamp(13px,1.3vw,20px); }
-.training-practice,.training-tools { display:grid; grid-template-rows:auto 1fr; min-width:0; }
-.training-section-title { margin:0 0 clamp(16px,1.45vw,22px); padding:0 9px; color:var(--ink); font:800 clamp(23px,2.35vw,36px)/1.26 var(--sans); letter-spacing:-.028em; }
-.training-tiles { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:clamp(13px,1.3vw,20px); }
-.training-tile { display:flex; min-width:0; min-height:clamp(360px,31.4vw,482px); flex-direction:column; align-items:flex-start; padding:clamp(20px,1.75vw,27px) clamp(20px,2.2vw,34px); border:0; border-radius:clamp(20px,1.83vw,28px); text-align:left; transition:box-shadow .18s ease,transform .18s ease; }
-.training-tile--trend { background:var(--trend-surface); color:#fff; }
-.training-tile--bars { background:var(--bars-surface); color:var(--bars-ink); }
-.training-tile:hover { transform:translateY(-3px); box-shadow:0 8px 22px #25204f22; }
-.training-label { display:inline-block; padding:5px clamp(10px,1.2vw,18px); border-radius:12px; white-space:nowrap; font:650 clamp(14px,1.37vw,21px)/1.35 var(--sans); }
-.training-tile--trend .training-label { background:var(--trend-label); color:#fff; }
-.training-tile--bars .training-label { background:var(--bars-label); color:var(--bars-tag); }
-.training-tile-title { margin-top:10px; font:800 clamp(30px,3.25vw,50px)/1.15 var(--sans); letter-spacing:-.025em; }
-.training-tile-desc { margin-top:7px; font-size:clamp(16px,1.49vw,23px); font-weight:540; line-height:1.4; }
-.training-graphic { display:block; width:100%; max-height:190px; height:auto; aspect-ratio:440/184; overflow:visible; margin:auto 0 0; padding-top:0; flex:none; }
-.training-gridlines { fill:none; stroke:var(--trend-grid); stroke-width:1; vector-effect:non-scaling-stroke; }
-.training-tile--bars .training-gridlines { stroke:var(--bars-grid); }
-.training-line { fill:none; stroke:var(--trend-line); stroke-width:7; stroke-linecap:round; stroke-linejoin:round; }
-.training-pointer { fill:var(--trend-line); }
-.training-dots { fill:var(--trend-dot); }
-.training-bar-warm { fill:var(--chart-orange); }
-.training-bar-cool { fill:var(--chart-purple); }
-.training-tile-action { display:inline-flex; align-items:center; gap:10px; min-height:52px; margin-top:clamp(16px,1.3vw,20px); padding:6px clamp(14px,1.75vw,25px); border-radius:13px; background:#fff; color:var(--trend-cta); font-size:clamp(16px,1.52vw,23px); font-weight:800; white-space:nowrap; }
-.training-tile--bars .training-tile-action { background:#211a51; color:#fff; }
-.training-tile-action .icon { transition:transform .18s ease; }
-.training-tile:hover .training-tile-action .icon { transform:translateX(3px); }
-.training-tools-list { display:grid; grid-template-rows:repeat(3,minmax(0,1fr)); min-height:100%; padding:clamp(10px,1.25vw,19px) clamp(15px,1.95vw,29px) clamp(20px,2.5vw,38px); border:1px solid var(--line); border-radius:clamp(20px,1.83vw,28px); background:var(--sheet); }
-.training-tool { display:grid; grid-template-columns:auto minmax(0,1fr) auto; align-items:center; gap:clamp(10px,1.42vw,22px); width:100%; min-width:0; padding:clamp(9px,1.2vw,18px) 0; border:0; background:transparent; color:var(--ink); text-align:left; }
-.training-tool + .training-tool { border-top:1px solid var(--line); }
-.training-tool-icon { display:grid; place-items:center; width:clamp(54px,6.1vw,94px); height:clamp(54px,5.85vw,90px); border-radius:clamp(11px,1.42vw,22px); background:var(--tool-wash); color:var(--tool-ink); }
-.training-tool[data-training-target="vocab"] .training-tool-icon { background:var(--tool-warm); color:var(--tool-warm-ink); }
-.training-tool-icon .icon { width:58%; height:58%; stroke-width:1.65; }
-.training-tool-copy > * { display:block; }
-.training-tool-copy strong { font-size:clamp(20px,2.02vw,31px); font-weight:800; letter-spacing:-.02em; line-height:1.24; }
-.training-tool-copy span { margin-top:6px; color:var(--muted); font-size:clamp(12px,1.36vw,21px); line-height:1.32; }
-.training-tool-arrow { width:17px; color:var(--accent); }
-.training-tool:hover .training-tool-copy strong { color:var(--accent); }
-.training-steps { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:0; margin:clamp(18px,1.8vw,28px) 0 0; padding:clamp(14px,1.7vw,26px) clamp(14px,3.8vw,58px); list-style:none; background:var(--sheet); border:1px solid var(--line); border-radius:20px; }
-.training-steps li { position:relative; display:flex; align-items:center; justify-content:center; gap:clamp(9px,1.2vw,18px); min-width:0; padding:0 16px; line-height:1.35; text-align:center; font-weight:750; font-size:clamp(16px,1.76vw,27px); }
-.training-steps b { display:grid; place-items:center; flex:none; border-radius:14px; background:var(--tool-wash); color:var(--tool-ink); min-width:clamp(39px,4.65vw,72px); min-height:clamp(35px,3.12vw,48px); font-variant-numeric:tabular-nums; }
-body:has(#page-home.active) .footer { margin-top:22px; padding-block:10px; }
-.training-steps .icon { position:absolute; right:0; transform:translateX(50%); color:var(--muted); }
-@media(max-width:1000px) {
-  .training-board { grid-template-columns:1fr; gap:26px; }
-  .training-tile { min-height:clamp(290px,45vw,430px); }
-  .training-tools-list { grid-template-rows:repeat(3,auto); padding:3px 20px; }
-  .training-tool { grid-template-columns:auto 1fr auto; }
-  .training-tool-icon { width:60px; height:57px; }
-  .training-tool-icon .icon { width:52%; height:52%; }
+.brand-icon { border-radius:50%; }
+.topnav { box-shadow:0 3px 16px #162d2508; }
+.tab.active { color:var(--accent); }
+.training-home { width:min(100%,1320px); margin:auto; padding:clamp(18px,3.2vw,45px) var(--gutter) 0; }
+.training-masthead { display:grid; grid-template-columns:minmax(0,1.7fr) minmax(0,1fr); gap:16px; }
+.training-intro { padding:clamp(24px,4vw,58px); border-radius:28px; background:var(--hero); color:var(--hero-ink); }
+.training-intro h1 { margin:0; font-size:clamp(31px,4.4vw,64px); line-height:1.18; letter-spacing:-.045em; }
+.training-intro p { margin:11px 0 24px; color:var(--hero-muted); font-size:clamp(14px,1.5vw,20px); }
+.training-primary { display:inline-flex; align-items:center; gap:12px; min-height:44px; padding:8px 16px; border:0; border-radius:99px; background:var(--hero-cta); color:var(--hero-cta-ink); font-weight:750; }
+.training-primary:hover { background:var(--hero-cta-hover); }
+.training-recall { display:flex; flex-direction:column; align-items:flex-start; justify-content:center; position:relative; min-width:0; padding:clamp(22px,3.2vw,46px); border:0; border-radius:28px; background:var(--recall); color:var(--recall-ink); text-align:left; }
+.training-recall strong { font-size:clamp(26px,3vw,43px); line-height:1.25; margin:12px 0 5px; }
+.training-recall-icon,.training-arrow { display:grid; place-items:center; width:42px; height:42px; border:1px solid currentColor; border-radius:50%; flex:none; }
+.training-recall .training-arrow { position:absolute; right:clamp(18px,3vw,36px); bottom:clamp(18px,3vw,36px); }
+.training-recall:hover .training-arrow,.training-module:hover .training-arrow { background:var(--sheet); }
+.training-section { margin-top:clamp(21px,3vw,40px); }
+.training-section h2 { margin:0 0 12px; font-size:clamp(18px,2.4vw,27px); }
+.training-modules { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px; }
+.training-module { display:grid; grid-template-columns:minmax(max-content,1fr) minmax(0,.9fr) auto; align-items:center; gap:clamp(10px,1.7vw,24px); min-height:146px; padding:clamp(16px,2.1vw,30px); background:var(--wash-strong); color:var(--ink); text-align:left; border:0; border-radius:23px; }
+.training-module[data-training-target=static] { background:var(--module-warm); }
+.training-module-copy > * { display:block; }
+.training-module-copy strong { font-size:clamp(18px,2vw,28px); }
+.training-module-copy span { margin-top:3px; color:var(--muted); font-size:clamp(13px,1.22vw,17px); }
+.training-graphic { display:block; width:100%; max-width:200px; overflow:visible; }
+.training-gridlines { fill:none; stroke:var(--rule); stroke-width:1.6; }
+.training-line { fill:none; stroke:var(--accent); stroke-width:9; stroke-linecap:round; stroke-linejoin:round; }
+.training-pointer,.training-dots,.training-bar-cool { fill:var(--accent); }
+.training-bar-warm { fill:var(--gold-line); }
+.training-links { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; margin-top:20px; }
+.training-link { display:grid; grid-template-columns:auto 1fr auto; gap:10px; align-items:center; min-height:58px; padding:8px clamp(12px,1.6vw,22px); border:1px solid var(--line); border-radius:16px; background:var(--sheet); color:var(--ink); text-align:left; font-weight:700; }
+.training-link .icon { color:var(--accent); }
+.training-link:hover { background:var(--wash); }
+.content-layout { max-width:1360px; grid-template-columns:clamp(190px,20vw,248px) minmax(0,1fr); }
+.toc { padding:14px; border:1px solid var(--line); border-radius:20px; background:var(--sheet); }
+.toc-title { font-size:14px; margin-bottom:9px; }
+.content-header { padding:clamp(18px,3vw,38px); border:0; border-radius:24px; background:var(--wash-strong); }
+.content-header h1 { margin:0; font:750 clamp(29px,3.65vw,52px)/1.16 var(--sans); }
+.card,.sentence-card { padding:clamp(16px,2.3vw,31px); border-radius:20px; }
+.card.template { border:1px solid var(--line); border-left:4px solid var(--accent); }
+.zh { border:0; border-radius:12px; padding:12px 15px; }
+.eng-btn,.tag { border-radius:99px; }
+.practice-wrap,.progress-wrap { max-width:1200px; }
+.practice-workspace { padding:0; border:0; background:transparent; }
+.practice-workspace .content-header { text-align:left; padding:clamp(18px,3vw,38px); }
+.dict-toolbar { padding:10px 14px; margin-bottom:16px; background:var(--sheet); border:1px solid var(--line); border-radius:18px; }
+.dict-mode-btn,.dict-filter-btn,.dict-item-submit,.dict-review-edit { border-radius:99px; }
+.dict-item { border-color:var(--line); border-radius:17px; }
+.dict-item.open { border-color:var(--rule); }
+.dict-item-header,.dict-item-body { border-radius:inherit; }
+.dict-item.open .dict-item-header { border-radius:16px 16px 0 0; }
+.dict-item.open .dict-item-body { border-radius:0 0 16px 16px; }
+.dict-item-input { min-height:124px; border-radius:14px; }
+.dict-review-answer { border:0; border-radius:12px; }
+.progress-card { border-radius:22px; }
+@media (max-width:840px) {
+  .content-layout { grid-template-columns:minmax(0,1fr); }
+  .toc { padding:0; border-radius:14px; }
+  .toc-switch { min-height:44px; }
 }
-@media(max-width:580px) {
-  .training-intro { padding:22px 0 24px; flex-wrap:wrap; gap:12px; }
-  .training-intro h1 { font-size:clamp(29px,8.1vw,46px); }
-  .training-intro p { margin-top:6px; font-size:14px; }
-  .training-progress { min-height:38px; padding:5px 11px; border-radius:10px; gap:6px; font-size:13px; }
-  .training-section-title { padding:0; margin-bottom:11px; font-size:clamp(19px,4.9vw,24px); }
-  .training-board { gap:20px; }
-  .training-tiles { gap:9px; }
-  .training-tile { min-height:clamp(189px,55vw,300px); border-radius:17px; padding:11px; }
-  .training-label { border-radius:7px; padding:3px 6px; font-size:11px; }
-  .training-tile-title { margin-top:8px; font-size:clamp(18px,5.15vw,28px); }
-  .training-tile-desc { margin-top:5px; min-height:2.75em; font-size:clamp(11px,3.1vw,15px); }
-  .training-graphic { margin-top:auto; }
-  .training-tile-action { margin-top:8px; min-height:31px; padding:3px 7px 3px 8px; border-radius:8px; gap:3px; font-size:12px; }
-  .training-tools-list { padding:0 12px; border-radius:17px; }
-  .training-tool { padding:10px 0; }
-  .training-tool-icon { width:41px; height:41px; }
-  .training-tool-copy strong { font-size:16px; }
-  .training-tool-copy span { margin-top:2px; font-size:12px; }
-  .training-steps { padding:9px 4px; border-radius:14px; }
-  .training-steps li { flex-direction:column; padding:0 8px; gap:3px; font-size:11px; }
-  .training-steps b { min-width:32px; min-height:24px; border-radius:7px; font-size:12px; }
-  .training-steps .icon { width:12px; height:12px; top:6px; }
+@media (max-width:620px) {
+  .training-masthead,.training-modules { grid-template-columns:minmax(0,1fr); gap:10px; }
+  .training-intro,.training-recall { border-radius:20px; }
+  .training-recall { display:grid; grid-template-columns:auto 1fr auto; align-items:center; gap:1px 12px; padding:14px 16px; }
+  .training-recall-icon { grid-row:span 2; }
+  .training-recall strong { font-size:20px; margin:0; }
+  .training-recall > span:nth-of-type(2) { grid-column:2; font-size:13px; }
+  .training-recall .training-arrow { position:static; grid-column:3; grid-row:1 / span 2; }
+  .training-module { min-height:92px; border-radius:17px; }
+  .training-graphic { max-width:125px; }
+  .training-links { grid-template-columns:1fr; gap:6px; margin-top:12px; }
+  .training-link { min-height:45px; }
+  .content-header { border-radius:18px; }
 }
-@media(prefers-reduced-motion:reduce) {
-  .training-tile,.training-tile-action .icon { transition:none; }
-  .training-tile:hover,.training-tile:hover .training-tile-action .icon { transform:none; }
+.training-links { grid-template-columns:repeat(4,minmax(0,1fr)); }
+.topnav .tabs { gap:clamp(6px,1vw,16px); }
+.short-writing-card h3 { margin:0 0 10px; color:var(--accent); font-size:1.1rem; }
+.short-writing-lines { font-size:clamp(16px,1.45vw,21px); }
+.short-writing-lines p { margin:0; padding:7px 0; white-space:pre-wrap; }
+.short-writing-lines p + p { border-top:1px solid var(--line); }
+.short-writing-note { color:var(--text); font:600 .9rem/1.6 var(--sans); }
+@media (max-width:620px) {
+  .training-links { grid-template-columns:1fr; }
+  .topnav .tabs { overflow-x:auto; }
+  .tab { min-height:40px; }
 }
+.short-writing-pair { margin-bottom:10px; }
+.short-writing-number { display:block; margin-bottom:4px; color:var(--accent); font:700 .8rem/1.4 var(--sans); }
+.short-writing-pair .zh { margin:8px 0 0; }
+.short-writing-pair .zh + .zh { margin-top:3px; }
+.short-writing-tip { border-radius:0 12px 12px 0; }
+.short-writing-table { table-layout:fixed; }
+.short-writing-table td:nth-child(2) { font-family:Georgia,var(--serif); }
+.short-writing-table tbody th { background:var(--wash-strong); }
+@media (max-width:620px) {
+  .short-writing-table :is(th,td) { font-size:.85rem; }
+}
+.dict-item-type.short-writing { color:var(--gold); background:var(--module-warm); }
+.dict-item-question { white-space:pre-line; }
 </style>
-<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2040%2040%22%3E%3Crect%20width%3D%2240%22%20height%3D%2240%22%20rx%3D%2210%22%20fill%3D%22%23423cda%22%2F%3E%3Cpath%20fill%3D%22%23fff%22%20d%3D%22M13%2010h15v4H18v4h8v4h-8v4h10v4H13z%22%2F%3E%3C%2Fsvg%3E">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2040%2040%22%3E%3Crect%20width%3D%2240%22%20height%3D%2240%22%20rx%3D%2210%22%20fill%3D%22%232458b9%22%2F%3E%3Cpath%20fill%3D%22%23fff%22%20d%3D%22M13%2010h15v4H18v4h8v4h-8v4h10v4H13z%22%2F%3E%3C%2Fsvg%3E">
 </head>
 <body>
 <svg class="symbols" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg"><symbol id="eng-icon-search" viewBox="0 0 24 24"><circle cx="10" cy="10" r="6.1"/><path d="m14.5 14.5 5 5"/></symbol><symbol id="eng-icon-more" viewBox="0 0 24 24"><path stroke-width="2.8" d="M4 12h.1m7.9 0h.1m7.9 0h.1"/></symbol><symbol id="eng-icon-moon" viewBox="0 0 24 24"><path d="M20.5 14.2A8.7 8.7 0 0 1 9.8 3.5 8.7 8.7 0 1 0 20.5 14.2Z"/></symbol><symbol id="eng-icon-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></symbol><symbol id="eng-icon-trend" viewBox="0 0 24 24"><path d="M2.5 3v17.5H22M5.5 16.3l5.5-5.6 4 3.1 6.1-7.1m-3.8.4 4.2-1-.4 4.2"/></symbol><symbol id="eng-icon-bars" viewBox="0 0 24 24"><path d="M3 12h4v9H3zM10 8h4v13h-4zM17 3h4v18h-4z"/></symbol><symbol id="eng-icon-book" viewBox="0 0 24 24"><path d="M12 6C9 3.5 5.5 3.4 2.1 5v14.5c3.4-1.6 7-1.5 9.9 1 2.9-2.5 6.5-2.6 9.9-1V5C18.5 3.4 15 3.5 12 6Zm0 0v14.5"/></symbol><symbol id="eng-icon-layers" viewBox="0 0 24 24"><path d="m12 2 10.3 6.5L12 15 1.7 8.5 12 2Zm-7 9.4-3.3 2.1L12 20l10.3-6.5-3.3-2.1m-14 5-3.3 2.1L12 25l10.3-6.5-3.3-2.1" transform="translate(1 0) scale(.92)"/></symbol><symbol id="eng-icon-arrow" viewBox="0 0 24 24"><path d="M3 12h17m-6-6 6 6-6 6"/></symbol><symbol id="eng-icon-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol><symbol id="eng-icon-check" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></symbol><symbol id="eng-icon-bookmark" viewBox="0 0 24 24"><path d="M6 3h12v18l-6-4-6 4Z"/></symbol><symbol id="eng-icon-home" viewBox="0 0 24 24"><path d="m3 10 9-7 9 7v10h-7v-6h-4v6H3z"/></symbol></svg>
 <nav class="topnav" aria-label="英语作文导航">
   <a href="index.html" class="brand" aria-label="英语作文 · 返回站点首页"><span class="brand-icon" aria-hidden="true">E</span><span class="brand-name">英语二图表作文</span></a>
-  <div class="tabs"><button type="button" class="tab active" data-page="home" aria-current="page" aria-label="首页">首页</button><button type="button" class="tab" data-page="dynamic" aria-label="动态图模板"><span class="tab-long">动态图模板</span><span class="tab-short" aria-hidden="true">动态图</span></button><button type="button" class="tab" data-page="static" aria-label="静态图模板"><span class="tab-long">静态图模板</span><span class="tab-short" aria-hidden="true">静态图</span></button><button type="button" class="tab" data-page="essays" aria-label="完整范文"><span class="tab-long">完整范文</span><span class="tab-short" aria-hidden="true">范文</span></button><button type="button" class="tab" data-page="vocab" aria-label="词汇积累"><span class="tab-long">词汇积累</span><span class="tab-short" aria-hidden="true">词汇</span></button><button type="button" class="tab" data-page="dictation" aria-label="默写">默写</button><button type="button" class="tab" data-page="progress" aria-label="学习进度"><span class="tab-long">学习进度</span><span class="tab-short" aria-hidden="true">进度</span></button></div>
+  <div class="tabs"><button type="button" class="tab active" data-page="home" aria-current="page" aria-label="首页">首页</button><button type="button" class="tab" data-page="dynamic" aria-label="动态图模板"><span class="tab-long">动态图模板</span><span class="tab-short" aria-hidden="true">动态图</span></button><button type="button" class="tab" data-page="static" aria-label="静态图模板"><span class="tab-long">静态图模板</span><span class="tab-short" aria-hidden="true">静态图</span></button><button type="button" class="tab" data-page="short-writing" aria-label="小作文模板">小作文</button><button type="button" class="tab" data-page="essays" aria-label="完整范文"><span class="tab-long">完整范文</span><span class="tab-short" aria-hidden="true">范文</span></button><button type="button" class="tab" data-page="vocab" aria-label="词汇积累"><span class="tab-long">词汇积累</span><span class="tab-short" aria-hidden="true">词汇</span></button><button type="button" class="tab" data-page="dictation" aria-label="默写">默写</button><button type="button" class="tab" data-page="progress" aria-label="学习进度"><span class="tab-long">学习进度</span><span class="tab-short" aria-hidden="true">进度</span></button></div>
   <div class="search"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#eng-icon-search"/></svg><input type="search" id="searchInput" aria-label="搜索句式、关键词、翻译" placeholder="搜索句式或关键词"><span class="search-status" id="searchStatus" role="status"></span></div>
   <details class="site-menu"><summary aria-label="网站与主题设置" title="网站与主题设置"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#eng-icon-more"/></svg></summary><div class="menu-panel">
     <a href="index.html"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#eng-icon-home"/></svg>网站首页</a><a href="art.html"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#eng-icon-book"/></svg>艺术概论</a><a href="dashboard.html"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#eng-icon-bars"/></svg>复习看板</a>
@@ -329,77 +344,68 @@ body:has(#page-home.active) .footer { margin-top:22px; padding-block:10px; }
 
 <div class="page active" id="page-home">
   <main class="training-home" aria-labelledby="training-title">
-    <section class="training-intro" aria-labelledby="training-title">
-      <div>
-        <h1 id="training-title">图表作文训练台</h1>
-        <p>先选图表类型，再按模板写；写完用默写检验。</p>
+    <div class="training-masthead">
+      <div class="training-intro">
+        <h1 id="training-title">英语二图表作文</h1>
+        <p>从读图、写句到默写，按题型练一遍。</p>
+        <button type="button" class="training-primary" data-training-target="dynamic">练习动态图 <svg class="icon" aria-hidden="true" focusable="false"><use href="#eng-icon-arrow"/></svg></button>
       </div>
-      <button class="training-progress" type="button" data-training-target="progress">
-        <svg class="icon" aria-hidden="true" focusable="false"><use href="#eng-icon-trend"/></svg>
-        学习进度<span aria-hidden="true">↗</span>
+      <button type="button" class="training-recall" data-training-target="dictation">
+        <span class="training-recall-icon"><svg class="icon" aria-hidden="true" focusable="false"><use href="#eng-icon-layers"/></svg></span>
+        <strong>句式默写</strong>
+        <span>中译英 · 英译中</span>
+        <span class="training-arrow"><svg class="icon" aria-hidden="true" focusable="false"><use href="#eng-icon-arrow"/></svg></span>
       </button>
-    </section>
-    <div class="training-board">
-      <section class="training-practice" aria-labelledby="training-practice-title">
-        <h2 class="training-section-title" id="training-practice-title">选一种图表，开始练习</h2>
-        <div class="training-tiles">
-          <button class="training-tile training-tile--trend" type="button" data-training-target="dynamic" aria-labelledby="training-dynamic-name" aria-describedby="training-dynamic-desc">
-            <span class="training-label">01 · 趋势变化</span>
-            <strong class="training-tile-title" id="training-dynamic-name">动态图训练</strong>
-            <span class="training-tile-desc" id="training-dynamic-desc">练上升、下降与持平的表达</span>
-            <svg class="training-graphic" viewBox="0 0 440 184" aria-hidden="true" focusable="false">
+    </div>
+    <section class="training-section" aria-labelledby="training-modules">
+      <h2 id="training-modules">按图表类型学习</h2>
+      <div class="training-modules">
+        
+        <button type="button" class="training-module" data-training-target="dynamic">
+          <span class="training-module-copy"><strong>动态图模板</strong><span>上升、下降与持平</span></span>
+          <svg class="training-graphic" viewBox="0 0 440 184" aria-hidden="true" focusable="false">
               <path class="training-gridlines" d="M1 30h438M1 76h438M1 121h438M1 167h438M33 8v175M111 8v175M189 8v175M267 8v175M345 8v175M423 8v175"/>
               <path class="training-line" d="m50 163 94-50 100 12 104-57 67-60"/>
               <path class="training-pointer" d="m392 12 30-8-6 30Z"/>
               <g class="training-dots"><circle cx="50" cy="163" r="10"/><circle cx="144" cy="113" r="10"/><circle cx="244" cy="125" r="10"/><circle cx="348" cy="68" r="10"/></g>
             </svg>
-            <span class="training-tile-action">开始练习 <svg class="icon" aria-hidden="true" focusable="false"><use href="#eng-icon-arrow"/></svg></span>
-          </button>
-          <button class="training-tile training-tile--bars" type="button" data-training-target="static" aria-labelledby="training-static-name" aria-describedby="training-static-desc">
-            <span class="training-label">02 · 占比对比</span>
-            <strong class="training-tile-title" id="training-static-name">静态图训练</strong>
-            <span class="training-tile-desc" id="training-static-desc">练占比、排序与类别对比</span>
-            <svg class="training-graphic" viewBox="0 0 440 184" aria-hidden="true" focusable="false">
+          <span class="training-arrow"><svg class="icon" aria-hidden="true" focusable="false"><use href="#eng-icon-arrow"/></svg></span>
+        </button>
+        
+        <button type="button" class="training-module" data-training-target="static">
+          <span class="training-module-copy"><strong>静态图模板</strong><span>占比、排序与对比</span></span>
+          <svg class="training-graphic" viewBox="0 0 440 184" aria-hidden="true" focusable="false">
               <path class="training-gridlines" d="M1 8h438M1 50h438M1 92h438M1 135h438M1 177h438"/>
               <path class="training-bar-warm" d="M20 183v-51a16 16 0 0 1 16-16h48a16 16 0 0 1 16 16v51Zm209 0V99a16 16 0 0 1 16-16h48a16 16 0 0 1 16 16v84Z"/>
               <path class="training-bar-cool" d="M125 183V33a16 16 0 0 1 16-16h48a16 16 0 0 1 16 16v150Zm209 0V76a16 16 0 0 1 16-16h48a16 16 0 0 1 16 16v107Z"/>
             </svg>
-            <span class="training-tile-action">开始练习 <svg class="icon" aria-hidden="true" focusable="false"><use href="#eng-icon-arrow"/></svg></span>
-          </button>
-        </div>
-      </section>
-      <section class="training-tools" aria-labelledby="training-tools-title">
-        <h2 class="training-section-title" id="training-tools-title">写作工具</h2>
-        <div class="training-tools-list">
-          <button type="button" class="training-tool" data-training-target="essays">
-            <span class="training-tool-icon"><svg class="icon" aria-hidden="true" focusable="false"><use href="#eng-icon-book"/></svg></span>
-            <span class="training-tool-copy"><strong>真题范文</strong><span>13 篇范文与原题图</span></span>
-            <svg class="icon training-tool-arrow" aria-hidden="true" focusable="false"><use href="#eng-icon-arrow"/></svg>
-          </button>
-          <button type="button" class="training-tool" data-training-target="vocab">
-            <span class="training-tool-icon"><svg class="icon" aria-hidden="true" focusable="false"><use href="#eng-icon-search"/></svg></span>
-            <span class="training-tool-copy"><strong>词汇速查</strong><span>高频表达与替换词</span></span>
-            <svg class="icon training-tool-arrow" aria-hidden="true" focusable="false"><use href="#eng-icon-arrow"/></svg>
-          </button>
-          <button type="button" class="training-tool" data-training-target="dictation">
-            <span class="training-tool-icon"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M13 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v4M7 8h8m-8 4h5m2 8.5 1-4 5.1-5.1a1.4 1.4 0 0 1 2 2L17 18.5l-3 2Z"/></svg></span>
-            <span class="training-tool-copy"><strong>句式默写</strong><span>中译英 / 英译中</span></span>
-            <svg class="icon training-tool-arrow" aria-hidden="true" focusable="false"><use href="#eng-icon-arrow"/></svg>
-          </button>
-        </div>
-      </section>
+          <span class="training-arrow"><svg class="icon" aria-hidden="true" focusable="false"><use href="#eng-icon-arrow"/></svg></span>
+        </button>
+      </div>
+    </section>
+    <div class="training-links" aria-label="写作资料与学习进度">
+      
+        <button type="button" class="training-link" data-training-target="short-writing">
+          <svg class="icon" aria-hidden="true" focusable="false"><use href="#eng-icon-layers"/></svg><span>小作文模板</span><svg class="icon" aria-hidden="true" focusable="false"><use href="#eng-icon-arrow"/></svg>
+        </button>
+        <button type="button" class="training-link" data-training-target="essays">
+          <svg class="icon" aria-hidden="true" focusable="false"><use href="#eng-icon-book"/></svg><span>真题范文</span><svg class="icon" aria-hidden="true" focusable="false"><use href="#eng-icon-arrow"/></svg>
+        </button>
+      
+        <button type="button" class="training-link" data-training-target="vocab">
+          <svg class="icon" aria-hidden="true" focusable="false"><use href="#eng-icon-search"/></svg><span>词汇积累</span><svg class="icon" aria-hidden="true" focusable="false"><use href="#eng-icon-arrow"/></svg>
+        </button>
+      
+        <button type="button" class="training-link" data-training-target="progress">
+          <svg class="icon" aria-hidden="true" focusable="false"><use href="#eng-icon-bars"/></svg><span>学习进度</span><svg class="icon" aria-hidden="true" focusable="false"><use href="#eng-icon-arrow"/></svg>
+        </button>
     </div>
-    <ol class="training-steps" aria-label="建议练习顺序">
-      <li><b aria-hidden="true">01</b><span>看图找重点</span><svg class="icon" aria-hidden="true" focusable="false"><use href="#eng-icon-arrow"/></svg></li>
-      <li><b aria-hidden="true">02</b><span>选模板组织句子</span><svg class="icon" aria-hidden="true" focusable="false"><use href="#eng-icon-arrow"/></svg></li>
-      <li><b aria-hidden="true">03</b><span>默写检验</span></li>
-    </ol>
   </main>
 </div>
 
 <div class="page" id="page-dynamic">
   <div class="content-layout">
-    <aside class="toc"><div class="toc-title">CONTENTS</div><div class="toc-list"><div class="toc-list">
+    <aside class="toc"><div class="toc-title">本页目录</div><div class="toc-list"><div class="toc-list">
   <a class="toc-item active" href="#d1">开篇总起</a>
   <a class="toc-subitem" href="#d-1">通用基础模板句</a>
   <a class="toc-subitem" href="#d-2">真题范文改写变体</a>
@@ -420,7 +426,7 @@ body:has(#page-home.active) .footer { margin-top:22px; padding-block:10px; }
   <a class="toc-subitem" href="#d-13">倒装升华结尾</a>
   <a class="toc-item" href="#d5">替换词</a>
 </div></div></aside>
-    <main class="content-main"><div class="content-header"><div class="ch-eyebrow">MODULE 01 · DYNAMIC</div><h1>动态图表写作全套句式</h1><p>适用：折线图、动态柱状图（数据随时间变化）。从开篇到结尾，每一句都有模板 + 真题变体。</p></div>
+    <main class="content-main"><div class="content-header"><h1>动态图表写作全套句式</h1><p>适用：折线图、动态柱状图（数据随时间变化）。从开篇到结尾，每一句都有模板 + 真题变体。</p></div>
 <h2 class="section-title" id="dynamic">一、动态图表写作全套句式</h2>
     <p class="section-intro">适用：折线图、动态柱状图（数据随时间变化）</p>
 
@@ -754,7 +760,7 @@ body:has(#page-home.active) .footer { margin-top:22px; padding-block:10px; }
 
 <div class="page" id="page-static">
   <div class="content-layout">
-    <aside class="toc"><div class="toc-title">CONTENTS</div><div class="toc-list"><div class="toc-list">
+    <aside class="toc"><div class="toc-title">本页目录</div><div class="toc-list"><div class="toc-list">
   <a class="toc-item active" href="#s1">开篇数据段</a>
   <a class="toc-subitem" href="#s-1">通用基础模板</a>
   <a class="toc-subitem" href="#s-2">范文改写变体</a>
@@ -771,7 +777,7 @@ body:has(#page-home.active) .footer { margin-top:22px; padding-block:10px; }
   <a class="toc-subitem" href="#s-10">倒装升华结尾</a>
   <a class="toc-item" href="#s5">加分词</a>
 </div></div></aside>
-    <main class="content-main"><div class="content-header"><div class="ch-eyebrow">MODULE 02 · STATIC</div><h1>静态图表写作全套句式</h1><p>适用：饼图、静态柱状图（占比/排名对比）。数据不随时间变化，重在对比与归因。</p></div>
+    <main class="content-main"><div class="content-header"><h1>静态图表写作全套句式</h1><p>适用：饼图、静态柱状图（占比/排名对比）。数据不随时间变化，重在对比与归因。</p></div>
     <h2 class="section-title" id="static">二、静态图表写作全套句式</h2>
     <p class="section-intro">适用：饼图、静态柱状图（数据占比对比，无时间变化）</p>
 
@@ -977,9 +983,462 @@ body:has(#page-home.active) .footer { margin-top:22px; padding-block:10px; }
   </main>
   </div>
 </div>
+<div class="page" id="page-short-writing">
+  <div class="content-layout">
+    <aside class="toc"><div class="toc-title">本页目录</div><div class="toc-list">
+<a class='toc-item' href='#short-template-1'>01  建议类</a>
+<a class='toc-subitem' href='#short-template-1-1'>第一段  称呼 寒暄和目的</a>
+<a class='toc-subitem' href='#short-template-1-2'>第二段  总起和具体建议</a>
+<a class='toc-subitem' href='#short-template-1-3'>第三段  希望有用 回信和祝福</a>
+<a class='toc-item' href='#short-template-2'>02  活动类邀请信和通知</a>
+<a class='toc-subitem' href='#short-template-2-1'>第一段  自我介绍和邀请目的</a>
+<a class='toc-subitem' href='#short-template-2-2'>第二段  活动目的 时间地点和过程</a>
+<a class='toc-subitem' href='#short-template-2-3'>第三段  感谢 确认和联系</a>
+<a class='toc-item' href='#short-template-3'>03  招募类</a>
+<a class='toc-subitem' href='#short-template-3-1'>第一段  写信目的和活动安排</a>
+<a class='toc-subitem' href='#short-template-3-2'>第二段  说明招募和要求</a>
+<a class='toc-subitem' href='#short-template-3-3'>第三段  原文未展开</a>
+<a class='toc-item' href='#short-template-4'>04  小作文可替换短语表</a>
+<a class='toc-subitem' href='#short-template-4-1'>同一句式怎么换</a>
+<a class="toc-item" href="#short-original-examples">原稿例题</a>
+<a class='toc-subitem' href='#short-67'>2013</a>
+<a class='toc-subitem' href='#short-94'>2015年例题（招募类）&#127775;&#127775;&#127775;</a>
+
+    </div></aside>
+    <main class="content-main">
+<div class='content-header'><h1>考研英语二小作文模板中英对照</h1></div>
+<p class='callout short-writing-tip'>每句英文下方就是对应的中文翻译。斜线分隔的是备选写法，按题目选择。</p>
+<section aria-labelledby='short-template-1'><h2 class='sub-title' id='short-template-1'>01  建议类</h2>
+<h3 class='mini-title' id='short-template-1-1'>第一段  称呼 寒暄和目的</h3>
+<div class="card short-writing-pair">
+<span class='short-writing-number'>01</span>
+<div class='en' lang='en'>Dear 【姓名】, / Dear Sir or Madam,</div>
+<p class='zh'>亲爱的【姓名】：／尊敬的先生或女士：</p>
+</div>
+<div class="card short-writing-pair">
+<span class='short-writing-number'>02</span>
+<div class='en' lang='en'>How is everything going? / I am glad to 【动作】.</div>
+<p class='zh'>最近一切都好吗？／我很高兴【做某事】。</p>
+</div>
+<div class="card short-writing-pair">
+<span class='short-writing-number'>03</span>
+<div class='en' lang='en'>On behalf of 【组织】, I am writing to 【写信目的】.</div>
+<p class='zh'>我谨代表【组织】写这封信，目的是【做某事】。</p>
+</div>
+<div class="card short-writing-pair">
+<span class='short-writing-number'>04</span>
+<div class='en' lang='en'>I have heard that 【听说的情况】.</div>
+<p class='zh'>我听说【具体情况】。</p>
+</div>
+<h3 class='mini-title' id='short-template-1-2'>第二段  总起和具体建议</h3>
+<div class="card short-writing-pair">
+<span class='short-writing-number'>05</span>
+<div class='en' lang='en'>My suggestions are as follows.</div>
+<p class='zh'>我的建议如下。</p>
+</div>
+<div class="card short-writing-pair">
+<span class='short-writing-number'>06</span>
+<div class='en' lang='en'>In my humble opinion, it would be advisable for you to take the following actions.</div>
+<p class='zh'>在我看来，你可以考虑采取以下做法。</p>
+</div>
+<div class="card short-writing-pair">
+<span class='short-writing-number'>07</span>
+<div class='en' lang='en'>In my humble opinion, you would be wise to take the following actions.</div>
+<p class='zh'>在我看来，采取以下做法会是明智的选择。</p>
+</div>
+<div class="card short-writing-pair">
+<span class='short-writing-number'>08</span>
+<div class='en' lang='en'>You should 【动作】. / It would also be a good idea to 【动作】.</div>
+<p class='zh'>你应该【做某事】。／【做某事】也是个好主意。</p>
+</div>
+<div class="card short-writing-pair">
+<span class='short-writing-number'>09</span>
+<div class='en' lang='en'>You can 【动作】 if you 【条件】.</div>
+<p class='zh'>如果你【符合某个条件】，可以【做某事】。</p>
+</div>
+<div class="card short-writing-pair">
+<span class='short-writing-number'>10</span>
+<div class='en' lang='en'>It is advisable to 【动作】, which can help you 【好处】.</div>
+<p class='zh'>建议你【做某事】，这能帮助你【获得某种好处或达到某个目标】。</p>
+</div>
+<div class="card short-writing-pair">
+<span class='short-writing-number'>11</span>
+<div class='en' lang='en'>Don’t forget to 【动作】, which can help you 【好处】.</div>
+<p class='zh'>别忘了【做某事】，这样能帮助你【获得某种好处或达到某个目标】。</p>
+</div>
+<div class="card short-writing-pair">
+<span class='short-writing-number'>12</span>
+<div class='en' lang='en'>Firstly, / Secondly, / Finally,</div>
+<p class='zh'>首先，／其次，／最后，</p>
+</div>
+<h3 class='mini-title' id='short-template-1-3'>第三段  希望有用 回信和祝福</h3>
+<div class="card short-writing-pair">
+<span class='short-writing-number'>13</span>
+<div class='en' lang='en'>I hope you find my advice helpful and practical.</div>
+<p class='zh'>希望你觉得我的建议有帮助，也切实可行。</p>
+</div>
+<div class="card short-writing-pair">
+<span class='short-writing-number'>14</span>
+<div class='en' lang='en'>I hope my suggestions above will be helpful to you.</div>
+<p class='zh'>希望以上建议能对你有所帮助。</p>
+</div>
+<div class="card short-writing-pair">
+<span class='short-writing-number'>15</span>
+<div class='en' lang='en'>I would be grateful if you could take my suggestions seriously.</div>
+<p class='zh'>如果你能认真考虑我的建议，我将不胜感激。</p>
+</div>
+<div class="card short-writing-pair">
+<span class='short-writing-number'>16</span>
+<div class='en' lang='en'>I’m looking forward to your reply.</div>
+<p class='zh'>期待你的回复。</p>
+</div>
+<div class="card short-writing-pair">
+<span class='short-writing-number'>17</span>
+<div class='en' lang='en'>If you have any further questions, feel free to contact me.</div>
+<p class='zh'>如果你还有任何问题，欢迎随时联系我。</p>
+</div>
+<div class="card short-writing-pair">
+<span class='short-writing-number'>18</span>
+<div class='en' lang='en'>Wish you a wonderful 【祝福内容】. / Good luck!</div>
+<p class='zh'>祝你拥有美好的【生活、经历等】！／祝你好运！</p>
+</div>
+<div class="card short-writing-pair">
+<span class='short-writing-number'>19</span>
+<div class='en' lang='en'>Again, I would like to express my heartfelt congratulations to you.</div>
+<p class='zh'>我想再次向你致以衷心的祝贺。</p>
+</div>
+<p class='callout short-writing-tip'>最后一句祝贺语只在题目同时需要祝贺时用。</p>
+</section>
+<section aria-labelledby='short-template-2'><h2 class='sub-title' id='short-template-2'>02  活动类邀请信和通知</h2>
+<h3 class='mini-title' id='short-template-2-1'>第一段  自我介绍和邀请目的</h3>
+<div class="card short-writing-pair">
+<span class='short-writing-number'>01</span>
+<div class='en' lang='en'>I am Li Ming. 【活动缘由】 I am writing to invite you to 【具体事项】.</div>
+<p class='zh'>我是李明。【交代活动缘由】我写信是想邀请你【参加活动或做某事】。</p>
+</div>
+<h3 class='mini-title' id='short-template-2-2'>第二段  活动目的 时间地点和过程</h3>
+<div class="card short-writing-pair">
+<span class='short-writing-number'>02</span>
+<div class='en' lang='en'>The details of the event are as follows.</div>
+<p class='zh'>本次活动的详情如下。</p>
+</div>
+<div class="card short-writing-pair">
+<span class='short-writing-number'>03</span>
+<div class='en' lang='en'>The relevant arrangements for this event are as follows.</div>
+<p class='zh'>本次活动的相关安排如下。</p>
+</div>
+<div class="card short-writing-pair">
+<span class='short-writing-number'>04</span>
+<div class='en' lang='en'>In order to 【目的】, we plan to 【动作】.</div>
+<p class='zh'>为了【达到某个目的】，我们计划【做某事】。</p>
+</div>
+<div class="card short-writing-pair">
+<span class='short-writing-number'>05</span>
+<div class='en' lang='en'>The activity aims to 【目的】. / The project is designed to 【目的】.</div>
+<p class='zh'>本次活动旨在【达到某个目的】。／本项目旨在【达到某个目的】。</p>
+</div>
+<div class="card short-writing-pair">
+<span class='short-writing-number'>06</span>
+<div class='en' lang='en'>The purpose of this activity is to 【目的】.</div>
+<p class='zh'>本次活动的目的是【做某事】。</p>
+</div>
+<div class="card short-writing-pair">
+<span class='short-writing-number'>07</span>
+<div class='en' lang='en'>It will be held at/in 【地点】 on 【日期】.</div>
+<p class='zh'>活动将于【日期】在【地点】举行。</p>
+</div>
+<div class="card short-writing-pair">
+<span class='short-writing-number'>08</span>
+<div class='en' lang='en'>from 【开始时间】 to 【结束时间】</div>
+<p class='zh'>从【开始时间】到【结束时间】。</p>
+</div>
+<div class="card short-writing-pair">
+<span class='short-writing-number'>09</span>
+<div class='en' lang='en'>What’s more, 【人物】 will give an address at the beginning.</div>
+<p class='zh'>此外，【人物】将在开场时致辞。</p>
+</div>
+<div class="card short-writing-pair">
+<span class='short-writing-number'>10</span>
+<div class='en' lang='en'>Last but not least, all the participants are required to keep quiet / take notes/ join the meeting 5 minutes in advance/ actively express your ideas.【要求】.</div>
+<p class='zh'>最后一点也很重要：所有参加者都必须 保持安静／做笔记／提前5分钟参加会议／积极表达你的想法.</p>
+<p class='zh'>【按要求做某事】。</p>
+</div>
+<div class="card short-writing-pair">
+<span class='short-writing-number'>11</span>
+<div class='en' lang='en'>You are welcome to participate in this significant event【参加活动或分享想法】.</div>
+<p class='zh'>欢迎你【参加活动或分享想法】。</p>
+</div>
+<div class="card short-writing-pair">
+<span class='short-writing-number'>12</span>
+<div class='en' lang='en'>Relevant arrangements are attached for your reference.</div>
+<p class='zh'>相关安排随信附上，供你参考。</p>
+</div>
+<h3 class='mini-title' id='short-template-2-3'>第三段  感谢 确认和联系</h3>
+<div class="card short-writing-pair">
+<span class='short-writing-number'>13</span>
+<div class='en' lang='en'>I would be grateful if you could accept my invitation.</div>
+<p class='zh'>如果你能接受我的邀请，我将不胜感激。</p>
+</div>
+<div class="card short-writing-pair">
+<span class='short-writing-number'>14</span>
+<div class='en' lang='en'>Please let me know whether you can come by 【截止时间】.</div>
+<p class='zh'>请在【截止时间】前告诉我你能否出席。</p>
+</div>
+<div class="card short-writing-pair">
+<span class='short-writing-number'>15</span>
+<div class='en' lang='en'>If you are interested in this activity, please send your application to 【邮箱】.</div>
+<p class='zh'>如果你对本次活动感兴趣，请把申请发到【邮箱】。</p>
+</div>
+<div class="card short-writing-pair">
+<span class='short-writing-number'>16</span>
+<div class='en' lang='en'>If you have any further questions, feel free to contact me.</div>
+<p class='zh'>如果你还有任何问题，欢迎随时联系我。</p>
+</div>
+<div class="card short-writing-pair">
+<span class='short-writing-number'>17</span>
+<div class='en' lang='en'>I am looking forward to your reply/participation.</div>
+<p class='zh'>期待你的回复／参与。</p>
+</div>
+<p class='callout short-writing-tip'>附件句只在确有附件时使用。</p>
+</section>
+<section aria-labelledby='short-template-3'><h2 class='sub-title' id='short-template-3'>03  招募类</h2>
+<h3 class='mini-title' id='short-template-3-1'>第一段  写信目的和活动安排</h3>
+<p class='callout short-writing-tip'>写信目的＋活动目的＋活动内容＋时间地点。原文未单列这一段的固定英文句式。</p>
+<h3 class='mini-title' id='short-template-3-2'>第二段  说明招募和要求</h3>
+<div class="card short-writing-pair">
+<span class='short-writing-number'>01</span>
+<div class='en' lang='en'>We are now calling for 【人数】 volunteers.</div>
+<p class='zh'>我们现招募【人数】名志愿者。</p>
+</div>
+<div class="card short-writing-pair">
+<span class='short-writing-number'>02</span>
+<div class='en' lang='en'>We are planning to recruit volunteers for 【活动】.</div>
+<p class='zh'>我们计划为【活动】招募志愿者。</p>
+</div>
+<div class="card short-writing-pair">
+<span class='short-writing-number'>03</span>
+<div class='en' lang='en'>Volunteers are needed for 【活动】.</div>
+<p class='zh'>【活动】需要志愿者。</p>
+</div>
+<div class="card short-writing-pair">
+<span class='short-writing-number'>04</span>
+<div class='en' lang='en'>The requirements are as follows.</div>
+<p class='zh'>要求如下。</p>
+</div>
+<div class="card short-writing-pair">
+<span class='short-writing-number'>05</span>
+<div class='en' lang='en'>Volunteers should be 【所需素质】.</div>
+<p class='zh'>志愿者应具备【所需素质】。</p>
+</div>
+<div class="card short-writing-pair">
+<span class='short-writing-number'>06</span>
+<div class='en' lang='en'>Volunteers are required to 【具体任务】.</div>
+<p class='zh'>志愿者需要【完成某项具体任务】。</p>
+</div>
+<div class="card short-writing-pair">
+<span class='short-writing-number'>07</span>
+<div class='en' lang='en'>Other requirements include 【其他要求】.</div>
+<p class='zh'>其他要求包括【具体要求】。</p>
+</div>
+<div class="card short-writing-pair">
+<span class='short-writing-number'>08</span>
+<div class='en' lang='en'>Ideal candidates should be 【理想人选的条件】.</div>
+<p class='zh'>理想人选应具备【指定条件】。</p>
+</div>
+<div class="card short-writing-pair">
+<span class='short-writing-number'>09</span>
+<div class='en' lang='en'>Priority will be given to those who 【优先条件】.</div>
+<p class='zh'>符合【优先条件】的人将被优先考虑。</p>
+</div>
+<h3 class='mini-title' id='short-template-3-3'>第三段  原文未展开</h3>
+<div class="card short-writing-pair">
+<span class='short-writing-number'>13</span>
+<div class='en' lang='en'>I would be grateful if you could accept my invitation.</div>
+<p class='zh'>如果你能接受我的邀请，我将不胜感激。</p>
+</div>
+<div class="card short-writing-pair">
+<span class='short-writing-number'>14</span>
+<div class='en' lang='en'>Please let me know whether you can come by 【截止时间】.</div>
+<p class='zh'>请在【截止时间】前告诉我你能否出席。</p>
+</div>
+<div class="card short-writing-pair">
+<span class='short-writing-number'>15</span>
+<div class='en' lang='en'>If you are interested in this activity, please send your application to 【邮箱】.</div>
+<p class='zh'>如果你对本次活动感兴趣，请把申请发到【邮箱】。</p>
+</div>
+<div class="card short-writing-pair">
+<span class='short-writing-number'>16</span>
+<div class='en' lang='en'>If you have any further questions, feel free to contact me.</div>
+<p class='zh'>如果你还有任何问题，欢迎随时联系我。</p>
+</div>
+<div class="card short-writing-pair">
+<span class='short-writing-number'>17</span>
+<div class='en' lang='en'>I am looking forward to your reply/participation.</div>
+<p class='zh'>期待你的回复／参与。</p>
+</div>
+</section>
+<section aria-labelledby='short-template-4'><h2 class='sub-title' id='short-template-4'>04  小作文可替换短语表</h2>
+<p class='callout short-writing-tip'>看左栏找原模板的位置，接上中栏短语。只背固定部分，【】里的词按题目换。</p>
+<table class="short-writing-table"><thead>
+<tr>
+<th scope='col'>模板里的固定词</th>
+<th scope='col'>可替换的英文短语</th>
+<th scope='col'>中文意思</th>
+</tr></thead>
+<tbody><tr><th scope='rowgroup' colspan='3'>建议类</th></tr>
+<tr>
+<td>you can / It is advisable to</td>
+<td>make a plan for 【任务】</td>
+<td>为【任务】制订计划</td>
+</tr>
+<tr>
+<td>if you</td>
+<td>want to 【动词原形】</td>
+<td>想要【做某事】</td>
+</tr>
+<tr>
+<td>you can / It is advisable to</td>
+<td>ask 【人】 for advice on 【主题】</td>
+<td>就【主题】向【人】请教</td>
+</tr>
+<tr>
+<td>which can help you</td>
+<td>improve your 【技能】</td>
+<td>提高你的【技能】</td>
+</tr>
+</tbody>
+<tbody><tr><th scope='rowgroup' colspan='3'>活动类邀请信和通知</th></tr>
+<tr>
+<td>invite you to / You are welcome to</td>
+<td>take part in 【活动】</td>
+<td>参加【活动】</td>
+</tr>
+<tr>
+<td>The activity aims to</td>
+<td>help 【人群】 【动词原形】</td>
+<td>帮助【人群】【做某事】</td>
+</tr>
+<tr>
+<td>will give an address 前面</td>
+<td>the 【职务】 of 【机构】</td>
+<td>【机构】的【职务人员】</td>
+</tr>
+<tr>
+<td>participants are required to</td>
+<td>prepare 【物品或材料】 in advance</td>
+<td>提前准备【物品或材料】</td>
+</tr>
+</tbody>
+<tbody><tr><th scope='rowgroup' colspan='3'>招募类</th></tr>
+<tr>
+<td>Volunteers should be</td>
+<td>good at 【名词或动作-ing】</td>
+<td>擅长【某项技能或做某事】</td>
+</tr>
+<tr>
+<td>Volunteers should be</td>
+<td>willing to 【动词原形】</td>
+<td>愿意【做某事】</td>
+</tr>
+<tr>
+<td>Volunteers are required to</td>
+<td>help with 【任务】</td>
+<td>协助完成【任务】</td>
+</tr>
+<tr>
+<td>Priority will be given to those who</td>
+<td>can work on 【日期】</td>
+<td>能在【日期】工作</td>
+</tr>
+</tbody></table>
+<h3 class='mini-title' id='short-template-4-1'>同一句式怎么换</h3>
+<div class="card short-writing-pair">
+<div class='en' lang='en'>make a plan for your studies  /  make a plan for your speech</div>
+<p class='zh'>为学习制订计划 ／ 为演讲制订计划。只换 for 后面的任务。</p>
+</div>
+<p class='callout short-writing-tip'>注意：【任务】这类槽放名词短语；表中标了【动词原形】的，就直接用动词，不再加 to。</p>
+</section>
+<section aria-labelledby="short-original-examples"><h2 class="sub-title" id="short-original-examples">原稿例题</h2>
+<section aria-labelledby='short-67'><h3 class='mini-title' id='short-67'>2013</h3>
+<div class="card short-writing-card">
+<h3>第一段：</h3>
+<div class="en short-writing-lines">
+<p class='short-writing-note'>自我介绍：我是李明</p>
+<p class='short-writing-note'>写信缘由：我们班要举办一场慈善义卖活动</p>
+<p class='short-writing-note'>写信目的：我写信是为了邀请你参加这个活动</p>
+<p class='short-writing-example'>I am Li Ming. Our class is going in to hold a charity sale. I am writing to invite you to participate in the this activity.</p>
+<p class='short-writing-note'>总起句：</p>
+<p class='short-writing-example'>The details (of the event) are as follows.</p>
+<p class='short-writing-example'>The relevant (procedures and) arrangements for this event/activity/ceremony are as follows.</p>
+<p class='short-writing-note'>活动详情：</p>
+<p class='short-writing-example'>时间：on August 20th/ from 10 a.m. to 6 p.m./ on Sunday / next month</p>
+<p class='short-writing-example'>地点：the School Library/ in the school playground / on the school field / at the Students’ Center / the School Auditorium / the Dinning Hall</p>
+<p class='short-writing-example'>人物：president</p>
+</div>
+</div>
+<div class="card short-writing-card">
+<h3>第二段：</h3>
+<div class="en short-writing-lines">
+<p class='short-writing-example'>In order to help the poor kids in remote areas, we plan to hold a charity sale in the Dinning hall from10 a.m. to 6 p.m. next Sunday. 为帮助偏远地区的贫困儿童，我们计划于下周日上午 10 点至下午 6 点在食堂举办一场义卖活动。</p>
+<p class='short-writing-example'>The activity aims to help the poor kids in remote areas. It will be held in the Dinning Hall from 10 a.m. to 6 p.m. next Sunday这项活动旨在帮助偏远地区的贫困儿童，将于下周日上午 10 点至下午 6 点在食堂举办。</p>
+<p class='short-writing-example'>What’s more, the president of our school will give an address at the beginning. 此外，我们的校长将在开场发表讲话。</p>
+<p class='short-writing-example'>Late but not least, all the participants are required to bring the items that they intend to sell. 最后但同样重要的是，所有参与者都需要携带打算售卖的物品。</p>
+<p class='short-writing-example'>Late but not least, all the participants are required to keep quiet / take notes/ join the meeting 5 minutes in advance/ actively express your ideas. 最后但同样重要的是，所有参会人员须保持安静、做好记录、提前 5 分钟入场参会，并积极发表意见。</p>
+<p class='short-writing-example'>You are welcome to participate in this significant event.</p>
+<p class='short-writing-example'>Relevant arrangements are attached for you reference.(email) 相关安排详见附件，供您参考。（邮件用语）</p>
+</div>
+</div>
+<div class="card short-writing-card">
+<div class="en short-writing-lines">
+<p class='short-writing-example'>第三段感谢接受邀请： I would be grateful if you could accept my invitation.</p>
+<p class='short-writing-example'>确认是否能来:  please let me know whether you can come by next Friday.</p>
+<p class='short-writing-example'>联系方式： if you are interested in this activity, please send your application/resume to charity @123.com</p>
+<p class='short-writing-example'>保持联系：if you have any further questions(about this event/meeting), feel free to contact me. 如您（关于本次活动 / 会议）还有其他问题，欢迎随时联系我</p>
+<p class='short-writing-example'>期待加入：I am looking forward to your reply/participation.</p>
+</div>
+</div>
+</section>
+<section aria-labelledby='short-94'><h3 class='mini-title' id='short-94'>2015年例题（招募类）&#127775;&#127775;&#127775;</h3>
+<div class="card short-writing-card">
+<div class="en short-writing-lines">
+<p class='short-writing-note'>招募类第二段：招募要求</p>
+</div>
+</div>
+<div class="card short-writing-card">
+<h3>P1:写信目的+活动安排（夏令营）</h3>
+<div class="en short-writing-lines">
+<p class='short-writing-example'>活动目的：了解大学生活（learn campus life）、开阔视野（broaden their horizons）、培养合作能力（cultivate their ability to cooperate）</p>
+<p class='short-writing-example'>活动内容：校园观光（campus tours）、实验室参观（lab vitits）、学术讲座（academic lecture）</p>
+<p class='short-writing-note'>活动内容：活动时间地点：</p>
+</div>
+</div>
+<div class="card short-writing-card">
+<h3>P2：招募志愿者（固定句型）</h3>
+<div class="en short-writing-lines">
+<p class='short-writing-note'>我们现在要为这个活动招募志愿者</p>
+<p class='short-writing-example'>We are now calling for 20 volunteers</p>
+<p class='short-writing-example'>We are planning to recruit volunteers for the camp.</p>
+<p class='short-writing-example'>Volunteers are needed for the camp/this activity.</p>
+<p class='short-writing-example'>要求如下：the requirements are as follows</p>
+<p class='short-writing-example'>要求：volunteers should be …/volunteers are required to do A,B and C志愿者应当……/ 志愿者需要完成 A、B 以及 C</p>
+<p class='short-writing-example'>其他要求：and other requirements include…以及其他要求包括……</p>
+<p class='short-writing-example'>理想候选人：ideal candidates should be A, B and C理想人选需具备 A、B 以及 C 条件</p>
+<p class='short-writing-example'>优先录用：priority will be given those who…优先考虑…… 的人</p>
+</div>
+</div>
+<div class="card short-writing-card">
+<h3>P3：</h3>
+</div>
+</section>
+</section>
+
+    </main>
+  </div>
+</div>
+
 <div class="page" id="page-essays">
   <div class="content-layout">
-    <aside class="toc"><div class="toc-title">CONTENTS</div><div class="toc-list"><div class="toc-list">
+    <aside class="toc"><div class="toc-title">本页目录</div><div class="toc-list"><div class="toc-list">
   <a class="toc-item" href="#essay-2010">2010 手机用户</a>
   <a class="toc-item" href="#essay-2011">2011 汽车品牌</a>
   <a class="toc-item" href="#essay-2013">2013 大学生兼职</a>
@@ -994,7 +1453,7 @@ body:has(#page-home.active) .footer { margin-top:22px; padding-block:10px; }
   <a class="toc-item" href="#essay-2025">2025 老年休闲</a>
   <a class="toc-item" href="#essay-2026">2026 儿童户外活动</a>
 </div></div></aside>
-    <main class="content-main"><div class="content-header"><div class="ch-eyebrow">MODULE 03 · ESSAYS</div><h1>完整范文模块</h1><p>以下为套用模板写出的完整范文，加粗部分为填入模板的具体内容，每篇附全文翻译。</p></div>
+    <main class="content-main"><div class="content-header"><h1>完整范文模块</h1><p>以下为套用模板写出的完整范文，加粗部分为填入模板的具体内容，每篇附全文翻译。</p></div>
 <!-- 完整范文模块 -->
   <h2 class="section-title" id="essays">完整范文模块</h2>
   <div class="callout">以下为套用模板写出的完整范文，<b>加粗部分</b>为填入模板的具体内容，每篇附全文翻译。</div><h4 class="mini-title" id="essay-2010">范文1：2010年英语二大作文（手机用户发展）</h4>
@@ -1127,13 +1586,13 @@ body:has(#page-home.active) .footer { margin-top:22px; padding-block:10px; }
 
 <div class="page" id="page-vocab">
   <div class="content-layout">
-    <aside class="toc"><div class="toc-title">CONTENTS</div><div class="toc-list"><div class="toc-list">
+    <aside class="toc"><div class="toc-title">本页目录</div><div class="toc-list"><div class="toc-list">
   <a class="toc-item active" href="#g1">数据变化</a>
   <a class="toc-item" href="#g2">占比专用</a>
   <a class="toc-item" href="#g3">社会发展</a>
   <a class="toc-item" href="#g4">动作政策</a>
 </div></div></aside>
-    <main class="content-main"><div class="content-header"><div class="ch-eyebrow">MODULE 04 · VOCABULARY</div><h1>全文通用万能替换词汇</h1><p>按场景分类的高频替换词，让你的作文用词更丰富、更高级。</p></div>
+    <main class="content-main"><div class="content-header"><h1>全文通用万能替换词汇</h1><p>按场景分类的高频替换词，让你的作文用词更丰富、更高级。</p></div>
     <h2 class="section-title" id="vocab">三、全文通用万能替换词汇</h2>
 
     <h3 class="sub-title" id="g1">1. 描述数据变化</h3>
@@ -1203,10 +1662,10 @@ body:has(#page-home.active) .footer { margin-top:22px; padding-block:10px; }
 
 <div class="page" id="page-dictation">
   <main class="practice-wrap"><div class="practice-workspace">
-    <div class="content-header"><div class="ch-eyebrow" lang="en">PRACTICE · DICTATION</div><h1>句式默写</h1><p>中译英 / 英译中双向训练，点击题目展开作答，提交后显示批改结果。</p></div>
+    <div class="content-header"><h1>句式默写</h1><p>中译英 / 英译中双向训练，点击题目展开作答，提交后显示批改结果。</p></div>
     <div class="dict-toolbar">
       <div class="dict-mode-bar" role="group" aria-label="翻译方向"><button type="button" class="dict-mode-btn active" aria-pressed="true" data-mode="zh2en">中译英</button><button type="button" class="dict-mode-btn" aria-pressed="false" data-mode="en2zh">英译中</button></div>
-      <div class="dict-filter-bar" role="group" aria-label="题型"><button type="button" class="dict-filter-btn active" aria-pressed="true" data-type="all">全部</button><button type="button" class="dict-filter-btn" aria-pressed="false" data-type="dynamic">动态图</button><button type="button" class="dict-filter-btn" aria-pressed="false" data-type="static">静态图</button></div>
+      <div class="dict-filter-bar" role="group" aria-label="题型"><button type="button" class="dict-filter-btn active" aria-pressed="true" data-type="all">全部</button><button type="button" class="dict-filter-btn" aria-pressed="false" data-type="dynamic">动态图</button><button type="button" class="dict-filter-btn" aria-pressed="false" data-type="static">静态图</button><button type="button" class="dict-filter-btn" aria-pressed="false" data-type="short-writing">小作文</button></div>
       <div class="dict-progress" aria-live="polite">共 <span id="dictTotal">0</span> 题</div>
     </div>
     <div class="dict-list" id="dictList"></div>
@@ -1215,13 +1674,13 @@ body:has(#page-home.active) .footer { margin-top:22px; padding-block:10px; }
 
 <div class="page" id="page-progress">
   <main class="progress-wrap">
-    <div class="content-header"><div class="ch-eyebrow" lang="en">WORKBOOK · PROGRESS</div><h1>学习进度</h1></div>
+    <div class="content-header"><h1>学习进度</h1></div>
     <div class="progress-grid"><div class="progress-card"><div class="progress-label"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#eng-icon-check"/></svg> 已掌握句式</div><strong class="progress-value" id="engMasteredCount">0</strong></div><div class="progress-card"><div class="progress-label"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#eng-icon-bookmark"/></svg> 收藏句式</div><strong class="progress-value" id="engFavCount">0</strong></div></div>
     <section class="progress-note"><h2>使用说明</h2><p>在句式与范文卡片下方，点击「掌握」或「收藏」即可标记。记录自动保存在当前浏览器，复习看板会同步显示掌握进度。</p></section>
   </main>
 </div>
 
-<div class="footer">考研英语二图表作文句式知识库 · 2026</div>
+<div class="footer">考研英语二图表作文句式知识库</div>
 
 <script>
 function engIcon(name) {
@@ -1424,7 +1883,7 @@ applyEngTheme(localStorage.getItem('theme')==='dark'?'dark':'light');
 let dictationData = [];
 let dictationFiltered = [];
 let dictationMode = 'zh2en'; // zh2en: 中译英, en2zh: 英译中
-let dictationFilter = 'all'; // all: 全部, dynamic: 动态图, static: 静态图
+let dictationFilter = 'all'; // all: 全部, dynamic: 动态图, static: 静态图, short-writing: 小作文
 
 function extractDictationData() {
   const cards = document.querySelectorAll('.card.template');
@@ -1458,6 +1917,17 @@ function extractDictationData() {
         data.push({ en, zh, type });
       }
     }
+  });
+  // Use the paired text already displayed on the short-writing page.
+  const shortWritingSeen = new Set();
+  document.querySelectorAll('.short-writing-pair').forEach(card => {
+    const en = card.querySelector('.en')?.textContent.trim();
+    const zh = [...card.querySelectorAll('.zh')].map(line => line.textContent.trim()).join('\n');
+    if (!en || !zh) return;
+    const key = JSON.stringify([en, zh]);
+    if (shortWritingSeen.has(key)) return;
+    shortWritingSeen.add(key);
+    data.push({ en, zh, type: 'short-writing' });
   });
   return data;
 }
@@ -1561,9 +2031,10 @@ function renderDictationList() {
   }
   
   let html = '';
+  const typeLabels = { dynamic: '动态图', static: '静态图', 'short-writing': '小作文' };
   dictationFiltered.forEach((item, idx) => {
     const preview = dictationMode === 'zh2en' ? item.zh : item.en;
-    const typeLabel = item.type === 'dynamic' ? '动态图' : '静态图';
+    const typeLabel = typeLabels[item.type];
     
     html += `
       <div class="dict-item" data-idx="${idx}">

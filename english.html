@@ -186,7 +186,7 @@ td:first-child { font-family:Georgia,var(--serif); }
   .toc { position:relative; top:auto; max-height:none; padding:0; border:1px solid var(--line); border-radius:7px; overflow:visible; background:var(--sheet); }
   .toc-switch { display:flex; align-items:center; justify-content:space-between; padding:7px 11px; min-height:39px; width:100%; border:0; border-radius:6px; background:transparent; color:var(--accent); font-weight:700; }
   .toc-switch[aria-expanded=true] .icon { transform:rotate(180deg); }
-  .toc-title,.toc:has(.toc-switch[aria-expanded=false]) > .toc-list { display:none; }
+  .toc-title,.toc-switch[aria-expanded=false] ~ .toc-list { display:none; }
   .toc > .toc-list { padding:0 9px 8px; max-height:min(52vh,420px); overflow:auto; }
   .content-header h1 { font-size:clamp(30px,5.9vw,49px); }
 }
@@ -327,6 +327,19 @@ td:first-child { font-family:Georgia,var(--serif); }
 }
 .dict-item-type.short-writing { color:var(--gold); background:var(--module-warm); }
 .dict-item-question { white-space:pre-line; }
+@supports not (width: clamp(1px, 2vw, 3px)) {
+  :root { --gutter:16px; }
+  .topnav { grid-template-columns:auto minmax(0,1fr) auto; gap:4px 12px; }
+  .topnav .tabs { grid-row:2; grid-column:1/-1; overflow-x:auto; gap:12px; }
+  .tab { font-size:14px; }
+  .training-home,.content-layout,.practice-wrap,.progress-wrap { width:100%; }
+  .content-layout { grid-template-columns:minmax(0,1fr); gap:14px; }
+  .toc { position:relative; top:auto; max-height:none; }
+  .training-intro,.training-recall,.training-module,.content-header,.practice-workspace,.card { padding:16px; }
+  .training-intro h1,.content-header h1,.practice-workspace .content-header h1 { font-size:31px; }
+  .en { font:18px/1.6 Georgia,var(--serif); }
+  .training-module { grid-template-columns:minmax(0,1fr) minmax(0,.65fr) auto; }
+}
 </style>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2040%2040%22%3E%3Crect%20width%3D%2240%22%20height%3D%2240%22%20rx%3D%2210%22%20fill%3D%22%232458b9%22%2F%3E%3Cpath%20fill%3D%22%23fff%22%20d%3D%22M13%2010h15v4H18v4h8v4h-8v4h10v4H13z%22%2F%3E%3C%2Fsvg%3E">
 </head>
@@ -1730,7 +1743,9 @@ document.querySelectorAll('.sub-title').forEach(heading=>{
   const text=heading.textContent;
   const number=document.createElement('span');
   number.className='section-number'; number.textContent=match[1].padStart(2,'0');
-  heading.replaceChildren(number,document.createTextNode(text.slice(match[0].length)));
+  heading.textContent='';
+  heading.appendChild(number);
+  heading.appendChild(document.createTextNode(text.slice(match[0].length)));
 });
 const siteMenu=document.querySelector('.site-menu');
 document.addEventListener('click',e=>{if(siteMenu.open&&!siteMenu.contains(e.target)) siteMenu.open=false;});
@@ -1764,22 +1779,22 @@ function highlightSentence(sentence,keyword) {
     fragment.append(text.slice(cursor)); node.replaceWith(fragment);
   });
 }
-searchInput.addEventListener('input',e=>{
-  const keyword=e.target.value.toLowerCase().trim();
-  let count=0,firstMatchPage=null;
-  allCards.forEach(card=>{
-    highlightSentence(card.querySelector('.en'),'');
-    const match=!keyword||card.textContent.toLowerCase().includes(keyword);
-    card.style.display=match?'':'none';
-    if(match&&keyword){
+searchInput.addEventListener('input', (e) => {
+  const keyword = e.target.value.toLowerCase().trim();
+  let count = 0,firstMatchPage = null;
+  allCards.forEach((card) => {
+    highlightSentence(card.querySelector('.en'), '');
+    const match = !keyword || card.textContent.toLowerCase().includes(keyword);
+    card.style.display = match ? '' : 'none';
+    if (match && keyword) {var _card$closest;
       count++;
-      if(!firstMatchPage) firstMatchPage=card.closest('.page')?.id.replace('page-','');
-      highlightSentence(card.querySelector('.en'),keyword);
+      if (!firstMatchPage) firstMatchPage = (_card$closest = card.closest('.page')) === null || _card$closest === void 0 ? void 0 : _card$closest.id.replace('page-', '');
+      highlightSentence(card.querySelector('.en'), keyword);
     }
   });
-  searchStatus.textContent=keyword?(count?`找到 ${count} 项相关内容`:'未找到相关内容'):'';
-  if(firstMatchPage) switchPage(firstMatchPage);
-  else if(!keyword) switchPage(lastPage);
+  searchStatus.textContent = keyword ? count ? `找到 ${count} 项相关内容` : '未找到相关内容' : '';
+  if (firstMatchPage) switchPage(firstMatchPage);else
+  if (!keyword) switchPage(lastPage);
 });
 searchInput.addEventListener('keydown',e=>{
   if(e.key==='Escape'&&searchInput.value){e.preventDefault();searchInput.value='';searchInput.dispatchEvent(new Event('input'));}
@@ -1889,7 +1904,7 @@ function extractDictationData() {
   const cards = document.querySelectorAll('.card.template');
   const data = [];
   const seen = new Set();
-  cards.forEach(card => {
+  cards.forEach((card) => {
     const enEl = card.querySelector('.en');
     const zhEl = card.querySelector('.zh');
     if (enEl && zhEl) {
@@ -1908,11 +1923,11 @@ function extractDictationData() {
         seen.add(enKey);
         const page = card.closest('.page');
         let type = 'dynamic';
-        if (page && page.id === 'page-static') type = 'static';
-        else if (page && page.id === 'page-dynamic') type = 'dynamic';
-        else {
-          if (zh.includes('占比') || zh.includes('排名') || zh.includes('比例')) type = 'static';
-          else type = 'dynamic';
+        if (page && page.id === 'page-static') type = 'static';else
+        if (page && page.id === 'page-dynamic') type = 'dynamic';else
+        {
+          if (zh.includes('占比') || zh.includes('排名') || zh.includes('比例')) type = 'static';else
+          type = 'dynamic';
         }
         data.push({ en, zh, type });
       }
@@ -1920,9 +1935,9 @@ function extractDictationData() {
   });
   // Use the paired text already displayed on the short-writing page.
   const shortWritingSeen = new Set();
-  document.querySelectorAll('.short-writing-pair').forEach(card => {
-    const en = card.querySelector('.en')?.textContent.trim();
-    const zh = [...card.querySelectorAll('.zh')].map(line => line.textContent.trim()).join('\n');
+  document.querySelectorAll('.short-writing-pair').forEach((card) => {var _card$querySelector;
+    const en = (_card$querySelector = card.querySelector('.en')) === null || _card$querySelector === void 0 ? void 0 : _card$querySelector.textContent.trim();
+    const zh = [...card.querySelectorAll('.zh')].map((line) => line.textContent.trim()).join('\n');
     if (!en || !zh) return;
     const key = JSON.stringify([en, zh]);
     if (shortWritingSeen.has(key)) return;
@@ -1943,10 +1958,14 @@ function applyDictationFilter() {
 
 // Record token offsets to preserve the input's punctuation, casing, and line breaks in review.
 function dictEnglishTokens(text) {
-  return [...text.matchAll(/[^\s\/\-_,.;:!?()\[\]{}]+/g)].flatMap(match => {
+  const pattern = /[^\s\/\-_,.;:!?()\[\]{}]+/g;
+  const tokens = [];
+  let match;
+  while ((match = pattern.exec(text)) !== null) {
     const key = match[0].replace(/[^a-zA-Z]/g, '').toLowerCase();
-    return key ? [{ key, start: match.index, end: match.index + match[0].length }] : [];
-  });
+    if (key) tokens.push({ key, start: match.index, end: match.index + match[0].length });
+  }
+  return tokens;
 }
 
 function gradeQuestion(item, userInput) {
@@ -1996,7 +2015,8 @@ function renderDictReviewAnswer(element, text, ranges, kind) {
     cursor = end;
   }
   frag.append(text.slice(cursor));
-  element.replaceChildren(frag);
+  element.textContent = '';
+  element.appendChild(frag);
 }
 
 function calcTextSimilarity(s1, s2) {

@@ -3456,6 +3456,11 @@ body::before { display:none; }
 .topnav .search > .ui-icon { position:absolute; left:12px; top:50%; transform:translateY(-50%); color:var(--paper-muted); width:16px; height:16px; z-index:1; pointer-events:none; }
 .paper-menu > summary .ui-icon { width:18px; height:18px; }
 
+@supports not (width: clamp(1px, 2vw, 3px)) {
+  .chapter-selector { display:flex; overflow-x:auto; }
+  .chapter-selector-item { flex:none; }
+  .content { width:100%; max-width:100%; }
+}
 </style>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2048%2048%22%3E%3Ccircle%20cx%3D%2224%22%20cy%3D%2224%22%20r%3D%2223%22%20fill%3D%22%2392493c%22%2F%3E%3Cpath%20d%3D%22M13%2014h22M19%2010v9m10-9v9M14%2023h19c-4%206-16%209-16%2012%200%202%207%203%2015%202l3-4%22%20fill%3D%22none%22%20stroke%3D%22%23fbf7ef%22%20stroke-width%3D%222.4%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3C%2Fsvg%3E">
 </head>
@@ -3634,7 +3639,7 @@ function rememberChapter() {
 }
 
 function navigate(page, chapterIdx, tab) {
-  if(evidenceTrail) {
+  if (evidenceTrail) {
     evidenceTopic = evidenceTrail.previousTopic;
     evidenceMedium = evidenceTrail.previousMedium;
     evidenceTrail = null;
@@ -3642,18 +3647,18 @@ function navigate(page, chapterIdx, tab) {
   document.querySelector('.paper-menu').open = false;
   const fromChapter = state.page === 'chapter';
   const selector = document.querySelector('.chapter-selector');
-  const selectorLeft = fromChapter ? selector?.scrollLeft : undefined;
-  if(page === 'chapter') {
+  const selectorLeft = fromChapter ? selector === null || selector === void 0 ? void 0 : selector.scrollLeft : undefined;
+  if (page === 'chapter') {var _ref, _ref2, _state$lastVisited, _getChapterHandout;
     const recent = state.lastChapter;
-    const target = chapterIdx ?? recent?.index ?? state.lastVisited?.chapterIdx ?? 0;
+    const target = (_ref = (_ref2 = chapterIdx !== null && chapterIdx !== void 0 ? chapterIdx : recent === null || recent === void 0 ? void 0 : recent.index) !== null && _ref2 !== void 0 ? _ref2 : (_state$lastVisited = state.lastVisited) === null || _state$lastVisited === void 0 ? void 0 : _state$lastVisited.chapterIdx) !== null && _ref !== void 0 ? _ref : 0;
     const next = CHAPTERS[target] ? target : 0;
-    if(!fromChapter || state.currentChapter !== next) {
+    if (!fromChapter || state.currentChapter !== next) {
       state.filter = 'all';
       state.studyStatus = 'all';
     }
     state.currentChapter = next;
-    const preferredTab = tab ?? (fromChapter ? chapterSubTab : recent?.tab);
-    chapterSubTab = preferredTab === 'handout' && getChapterHandout()?.nodes.length ? 'handout' : 'questions';
+    const preferredTab = tab !== null && tab !== void 0 ? tab : fromChapter ? chapterSubTab : recent === null || recent === void 0 ? void 0 : recent.tab;
+    chapterSubTab = preferredTab === 'handout' && (_getChapterHandout = getChapterHandout()) !== null && _getChapterHandout !== void 0 && _getChapterHandout.nodes.length ? 'handout' : 'questions';
     rememberChapter();
   } else {
     state.currentChapter = null;
@@ -3664,8 +3669,8 @@ function navigate(page, chapterIdx, tab) {
   quizSearch = '';
   evidenceSearch = '';
   document.getElementById('searchInput').value = '';
-  render({selectorLeft, revealChapter: page === 'chapter'});
-  window.scrollTo({top:0, behavior:'instant'});
+  render({ selectorLeft, revealChapter: page === 'chapter' });
+  window.scrollTo(0, 0);
 }
 
 function continueLastVisited() {
@@ -3686,26 +3691,26 @@ function openCollection(tab) {
 
 function handleSearch(val) {
   const value = val.trim();
-  if(state.page === 'quiz' || state.page === 'evidence') {
-    if(state.page === 'quiz') quizSearch = value;
-    else evidenceSearch = value;
+  if (state.page === 'quiz' || state.page === 'evidence') {
+    if (state.page === 'quiz') quizSearch = value;else
+    evidenceSearch = value;
     render();
     return;
   }
   state.searchQuery = value;
-  if(value && state.page !== 'search') {
-    state.searchOrigin = { page: state.page, scroll: window.scrollY, selectorLeft: document.querySelector('.chapter-selector')?.scrollLeft };
+  if (value && state.page !== 'search') {var _document$querySelect;
+    state.searchOrigin = { page: state.page, scroll: window.scrollY, selectorLeft: (_document$querySelect = document.querySelector('.chapter-selector')) === null || _document$querySelect === void 0 ? void 0 : _document$querySelect.scrollLeft };
     state.page = 'search';
-    window.scrollTo({top:0, behavior:'instant'});
-  } else if(!value && state.page === 'search') {
+    window.scrollTo(0, 0);
+  } else if (!value && state.page === 'search') {var _origin$page, _origin$scroll;
     const origin = state.searchOrigin;
-    state.page = origin?.page ?? 'home';
+    state.page = (_origin$page = origin === null || origin === void 0 ? void 0 : origin.page) !== null && _origin$page !== void 0 ? _origin$page : 'home';
     state.searchOrigin = null;
-    render({selectorLeft: origin?.selectorLeft});
-    window.scrollTo({top:origin?.scroll ?? 0, behavior:'instant'});
+    render({ selectorLeft: origin === null || origin === void 0 ? void 0 : origin.selectorLeft });
+    window.scrollTo(0, origin ? origin.scroll : 0);
     return;
   }
-  if(state.page === 'search') render();
+  if (state.page === 'search') render();
 }
 
 function clearStudySearch() {
@@ -3715,16 +3720,16 @@ function clearStudySearch() {
   input.focus();
 }
 
-function setFilter(f) {
+function setFilter(f) {var _document$querySelect;
   state.filter = f;
   render();
-  document.querySelector('.filter-chip[data-filter="' + f + '"]')?.focus({preventScroll:true});
+  (_document$querySelect = document.querySelector('.filter-chip[data-filter="' + f + '"]')) === null || _document$querySelect === void 0 || _document$querySelect.focus({ preventScroll: true });
 }
 
-function setStudyStatus(status) {
+function setStudyStatus(status) {var _document$querySelect;
   state.studyStatus = status;
   render();
-  document.querySelector('.filter-chip[data-status="' + status + '"]')?.focus({preventScroll:true});
+  (_document$querySelect = document.querySelector('.filter-chip[data-status="' + status + '"]')) === null || _document$querySelect === void 0 || _document$querySelect.focus({ preventScroll: true });
 }
 
 function resetChapterFilters() {
@@ -4037,22 +4042,24 @@ function scrollChapterStrip() {
   const strip = document.querySelector('.chapter-selector');
   if(!strip) return;
   const end = strip.scrollWidth - strip.clientWidth;
-  strip.scrollTo({left:strip.scrollLeft >= end - 3 ? 0 : Math.min(end, strip.scrollLeft + strip.clientWidth * .7), behavior:matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth'});
+  const left = strip.scrollLeft >= end - 3 ? 0 : Math.min(end, strip.scrollLeft + strip.clientWidth * .7);
+  if(typeof strip.scrollTo === 'function' && 'scrollBehavior' in strip.style) strip.scrollTo({left, behavior:matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'});
+  else strip.scrollLeft = left;
 }
 
-function selectChapter(index) {
-  if(state.currentChapter === index) return;
+function selectChapter(index) {var _document$querySelect;
+  if (state.currentChapter === index) return;
   navigate('chapter', index);
-  document.querySelector('.chapter-selector-item.active')?.focus({preventScroll:true});
+  (_document$querySelect = document.querySelector('.chapter-selector-item.active')) === null || _document$querySelect === void 0 || _document$querySelect.focus({ preventScroll: true });
 }
 
-function setChapterSubTab(tab, fromEnd = false) {
-  if(tab === 'handout' && !getChapterHandout()?.nodes.length) return;
+function setChapterSubTab(tab, fromEnd = false) {var _getChapterHandout, _document$querySelect;
+  if (tab === 'handout' && !((_getChapterHandout = getChapterHandout()) !== null && _getChapterHandout !== void 0 && _getChapterHandout.nodes.length)) return;
   chapterSubTab = tab;
   rememberChapter();
   render();
-  if(fromEnd) window.scrollTo({top:0, behavior:'instant'});
-  document.querySelector('[data-chapter-tab="' + tab + '"]')?.focus({preventScroll:true});
+  if (fromEnd) window.scrollTo(0, 0);
+  (_document$querySelect = document.querySelector('[data-chapter-tab="' + tab + '"]')) === null || _document$querySelect === void 0 || _document$querySelect.focus({ preventScroll: true });
 }
 
 function countHandoutNodes(nodes) {
@@ -4104,16 +4111,17 @@ function revealHandoutTocLink(link) {
 function toggleHandoutToc(toggle, open = toggle.getAttribute('aria-expanded') !== 'true') {
   const toc = toggle.closest('.handout-toc');
   toggle.setAttribute('aria-expanded', String(open));
-  toc.toggleAttribute('data-open', open);
+  if(open) toc.setAttribute('data-open', '');
+  else toc.removeAttribute('data-open');
   if(open) revealHandoutTocLink(toc.querySelector('[aria-current="location"]'));
 }
 
-function setHandoutTocCurrent(key) {
+function setHandoutTocCurrent(key) {var _toc$querySelector;
   const toc = document.querySelector('.handout-toc');
-  if(!toc) return;
+  if (!toc) return;
   const active = toc.querySelector(`[data-toc="${key}"]`);
-  if(!active || active.hasAttribute('aria-current')) return;
-  toc.querySelector('[aria-current="location"]')?.removeAttribute('aria-current');
+  if (!active || active.hasAttribute('aria-current')) return;
+  (_toc$querySelector = toc.querySelector('[aria-current="location"]')) === null || _toc$querySelector === void 0 || _toc$querySelector.removeAttribute('aria-current');
   active.setAttribute('aria-current', 'location');
   toc.querySelector('.handout-toc-current').textContent = active.textContent;
   revealHandoutTocLink(active);
@@ -4235,14 +4243,14 @@ function getRecallTrigrams(text) {
   return terms;
 }
 
-function getHandoutRecallPassages(paragraphs) {
-  const text = paragraphs.map(p => p.textContent.trim()).filter(Boolean);
+function getHandoutRecallPassages(paragraphs) {var _text$0$match;
+  const text = paragraphs.map((p) => p.textContent.trim()).filter(Boolean);
   // Preserve the original multi-paragraph structure; break single long paragraphs into checkable parts.
-  const pieces = text.length === 1 ? text[0].match(/[^。！？；;\n]+[。！？；;]?/g) ?? text : text;
+  const pieces = text.length === 1 ? (_text$0$match = text[0].match(/[^。！？；;\n]+[。！？；;]?/g)) !== null && _text$0$match !== void 0 ? _text$0$match : text : text;
   const points = [];
-  for(const piece of pieces.map(p => p.trim()).filter(Boolean)) {
-    if(points.length && normalizeRecallText(piece).length < 5) points[points.length - 1] += piece;
-    else points.push(piece);
+  for (const piece of pieces.map((p) => p.trim()).filter(Boolean)) {
+    if (points.length && normalizeRecallText(piece).length < 5) points[points.length - 1] += piece;else
+    points.push(piece);
   }
   return points;
 }
@@ -4290,34 +4298,35 @@ function renderHandoutRecallGrade(panel, {rubric, points}) {
     item.append(status, label);
     return item;
   });
-  list.replaceChildren(...rows);
+  list.textContent = '';
+  rows.forEach(row => list.appendChild(row));
 }
 
-function setHandoutRecallView(card, view) {
+function setHandoutRecallView(card, view) {var _activeHandoutDoodle, _handoutDoodleSurface;
   const panel = card.querySelector('.hc-recall-panel');
   const launch = card.querySelector('.hc-recall-launch');
   const input = panel.querySelector('.hc-recall-input');
   launch.setAttribute('aria-expanded', String(view !== 'read'));
   card.querySelector('.hc-card-actions').hidden = view !== 'read';
-  if(view !== 'read' && activeHandoutDoodle?.card === card) stopHandoutDoodle();
+  if (view !== 'read' && ((_activeHandoutDoodle = activeHandoutDoodle) === null || _activeHandoutDoodle === void 0 ? void 0 : _activeHandoutDoodle.card) === card) stopHandoutDoodle();
   card.querySelector('.hc-card-body').hidden = view !== 'read';
-  if(view === 'read') handoutDoodleSurfaces.get(card)?.redraw();
+  if (view === 'read') (_handoutDoodleSurface = handoutDoodleSurfaces.get(card)) === null || _handoutDoodleSurface === void 0 || _handoutDoodleSurface.redraw();
   panel.hidden = view === 'read';
   panel.querySelector('.hc-recall-write').hidden = view !== 'write';
   panel.querySelector('.hc-recall-review').hidden = view !== 'review';
-  if(view === 'read') launch.focus();
-  else if(view === 'write') {
-    panel.scrollIntoView({block:'nearest', behavior:'instant'});
+  if (view === 'read') launch.focus();else
+  if (view === 'write') {
+    panel.scrollIntoView({ block: 'nearest', behavior: 'instant' });
     input.focus();
   } else {
-    panel.scrollIntoView({block:'start', behavior:'instant'});
-    panel.querySelector('.hc-recall-heading').focus({preventScroll:true});
+    panel.scrollIntoView({ block: 'start', behavior: 'instant' });
+    panel.querySelector('.hc-recall-heading').focus({ preventScroll: true });
   }
 }
 
-function prepareHandoutRecall(card) {
+function prepareHandoutRecall(card) {var _handoutRecallDrafts$;
   const panel = card.querySelector('.hc-recall-panel');
-  if(panel.firstElementChild) return;
+  if (panel.firstElementChild) return;
   const titleId = card.querySelector('.hc-card-title').id;
   const inputId = panel.id + '-input';
   panel.innerHTML = `
@@ -4348,10 +4357,10 @@ function prepareHandoutRecall(card) {
       </div>
     </div>`;
   const input = panel.querySelector('.hc-recall-input');
-  input.value = handoutRecallDrafts.get(panel.dataset.draftKey) ?? '';
+  input.value = (_handoutRecallDrafts$ = handoutRecallDrafts.get(panel.dataset.draftKey)) !== null && _handoutRecallDrafts$ !== void 0 ? _handoutRecallDrafts$ : '';
   input.addEventListener('input', () => {
-    if(input.value) handoutRecallDrafts.set(panel.dataset.draftKey, input.value);
-    else handoutRecallDrafts.delete(panel.dataset.draftKey);
+    if (input.value) handoutRecallDrafts.set(panel.dataset.draftKey, input.value);else
+    handoutRecallDrafts.delete(panel.dataset.draftKey);
     panel.querySelector('.hc-recall-message').textContent = '';
   });
 }
@@ -4376,7 +4385,9 @@ function handleHandoutRecall(event) {
       panel.querySelector('.hc-recall-user').textContent = input.value;
       const original = [...card.querySelectorAll('.hc-card-body > .hc-para')];
       renderHandoutRecallGrade(panel, scoreHandoutRecall(card.querySelector('.hc-card-title').textContent, original, input.value));
-      panel.querySelector('.hc-recall-original').replaceChildren(...original.map(para => para.cloneNode(true)));
+      const originalPanel = panel.querySelector('.hc-recall-original');
+      originalPanel.textContent = '';
+      original.forEach(para => originalPanel.appendChild(para.cloneNode(true)));
       setHandoutRecallView(card, 'review');
       break;
     }
@@ -4476,16 +4487,16 @@ function renderSearch() {
   return html;
 }
 
-function jumpToQuestion(id) {
-  const q = QUESTIONS.find(x => x.id === id);
-  if(!q) return;
-  const chIdx = CHAPTERS.findIndex(c => c.name === q.chapter);
-  if(chIdx < 0) return;
+function jumpToQuestion(id) {var _document$querySelect;
+  const q = QUESTIONS.find((x) => x.id === id);
+  if (!q) return;
+  const chIdx = CHAPTERS.findIndex((c) => c.name === q.chapter);
+  if (chIdx < 0) return;
   state.filter = 'all';
   state.studyStatus = 'all';
   state.collapsedKPs[q.knowledge_point] = false;
   navigate('chapter', chIdx, 'questions');
-  document.querySelector('[data-open-question="' + id + '"]')?.scrollIntoView({block:'center'});
+  (_document$querySelect = document.querySelector('[data-open-question="' + id + '"]')) === null || _document$querySelect === void 0 || _document$querySelect.scrollIntoView({ block: 'center' });
 }
 
 function getCollectionQuestions(tab = state.collectionTab) {
@@ -4493,10 +4504,10 @@ function getCollectionQuestions(tab = state.collectionTab) {
   return QUESTIONS.filter(q => ids.includes(q.id));
 }
 
-function setCollectionTab(tab) {
+function setCollectionTab(tab) {var _document$querySelect;
   state.collectionTab = tab;
   render();
-  document.querySelector('[data-collection="' + tab + '"]')?.focus({preventScroll:true});
+  (_document$querySelect = document.querySelector('[data-collection="' + tab + '"]')) === null || _document$querySelect === void 0 || _document$querySelect.focus({ preventScroll: true });
 }
 
 function renderFavorites() {
@@ -4615,8 +4626,8 @@ function startDailyList(type, questions) {
 
 function viewDailyQuestions(type) {
   const questions = getDailyQuestions(type);
-  if(questions?.length) startDailyList(type, questions);
-  else drawDailyQuestions(type);
+  if (questions !== null && questions !== void 0 && questions.length) startDailyList(type, questions);else
+  drawDailyQuestions(type);
 }
 
 function leaveDailyList() {
@@ -4643,30 +4654,30 @@ function getReciteCounts() {
   return { remembered: ratings.filter(x => x === 'remembered').length, forgot: ratings.filter(x => x === 'forgot').length };
 }
 
-function markRecite(type) {
-  if(!state.reciteMode || state.reciteResult) return;
-  const q = state.dailyQuestions?.[state.reciteIndex];
-  if(!q || !state.dailyShowAnswers[q.id]) return;
+function markRecite(type) {var _state$dailyQuestions, _document$querySelect2;
+  if (!state.reciteMode || state.reciteResult) return;
+  const q = (_state$dailyQuestions = state.dailyQuestions) === null || _state$dailyQuestions === void 0 ? void 0 : _state$dailyQuestions[state.reciteIndex];
+  if (!q || !state.dailyShowAnswers[q.id]) return;
   state.reciteRatings[q.id] = type;
   const forgot = type === 'forgot';
   setReview(q.id, forgot);
-  if(forgot) state.mastered = state.mastered.filter(id => id !== q.id);
+  if (forgot) state.mastered = state.mastered.filter((id) => id !== q.id);
   save();
 
   const list = state.dailyQuestions;
-  for(let offset = 1; offset < list.length; offset++) {
+  for (let offset = 1; offset < list.length; offset++) {
     const idx = (state.reciteIndex + offset) % list.length;
-    if(!state.reciteRatings[list[idx].id]) {
+    if (!state.reciteRatings[list[idx].id]) {var _document$querySelect;
       state.reciteIndex = idx;
       state.dailyShowAnswers = {};
       render();
-      document.querySelector('.recite-card')?.focus({preventScroll:true});
+      (_document$querySelect = document.querySelector('.recite-card')) === null || _document$querySelect === void 0 || _document$querySelect.focus({ preventScroll: true });
       return;
     }
   }
   state.reciteResult = true;
   render();
-  document.querySelector('.study-result h1')?.focus({preventScroll:true});
+  (_document$querySelect2 = document.querySelector('.study-result h1')) === null || _document$querySelect2 === void 0 || _document$querySelect2.focus({ preventScroll: true });
 }
 
 function getChapterName(chapter) {
@@ -4814,11 +4825,11 @@ function renderDaily() {
   <div class="daily-questions-list">${questionsHtml}</div>`;
 }
 
-function toggleDailyAnswer(id) {
-  if(!state.dailyShowAnswers) state.dailyShowAnswers = {};
+function toggleDailyAnswer(id) {var _document$querySelect;
+  if (!state.dailyShowAnswers) state.dailyShowAnswers = {};
   state.dailyShowAnswers[id] = !state.dailyShowAnswers[id];
   render();
-  if(state.reciteMode) document.querySelector('.recite-card')?.focus({preventScroll:true});
+  if (state.reciteMode) (_document$querySelect = document.querySelector('.recite-card')) === null || _document$querySelect === void 0 || _document$querySelect.focus({ preventScroll: true });
 }
 
 function resetDaily() {
@@ -5935,7 +5946,7 @@ let evidenceMedium = 'all';
 let evidenceSearch = '';
 let evidenceExpanded = {};
 let evidenceTrail = null;
-const libraryItems = evidenceData.flatMap(group => group.items.map(item => ({...item, chapter:group.chapter, chapterIndex:group.chapterIdx})))
+const libraryItems = [].concat(...evidenceData.map(group => group.items.map(item => ({...item, chapter:group.chapter, chapterIndex:group.chapterIdx}))))
   .map((item, key) => ({...item, key}));
 // 补充条目的来源绑定题库 ID；每个用法独立标注论点，资料不复制试卷题干。
 const evidenceSupplements = [
@@ -6048,14 +6059,14 @@ const evidenceSearchAliases = {
 const evidenceCasesByName = new Map();
 const evidenceCasesByKey = new Map();
 const evidenceCaseByItem = new Map();
-const evidenceSourceById = new Map(yatiBank.flatMap(paper => paper.questions.map(q => [q.id, `${paper.name} · ${q.type}`])));
+const evidenceSourceById = new Map([].concat(...yatiBank.map(paper => paper.questions.map(q => [q.id, `${paper.name} · ${q.type}`]))));
 
-function legacyEvidenceTopic(chapterIndex, point) {
+function legacyEvidenceTopic(chapterIndex, point) {var _$2$3$4$5$6$7$8$9$;
   const title = point.split('：', 1)[0];
   if (title.includes('艺术与时代') || title.includes('时代精神') || /艺术来源于生活/.test(title)) return 'life';
   if (/艺术接受|审美体验|审美教育|审美认识|共通美感|期待视野/.test(title)) return 'reception';
   if (chapterIndex === 6 && /典型形象|典型性|蒙太奇/.test(title)) return 'work';
-  return ({1:'creation', 2:'reception', 3:'creation', 4:'work', 5:'reception', 6:'forms', 7:'development', 8:'development', 9:'reception', 10:'development', '-1':'creation'})[chapterIndex] ?? 'work';
+  return (_$2$3$4$5$6$7$8$9$ = { 1: 'creation', 2: 'reception', 3: 'creation', 4: 'work', 5: 'reception', 6: 'forms', 7: 'development', 8: 'development', 9: 'reception', 10: 'development', '-1': 'creation' }[chapterIndex]) !== null && _$2$3$4$5$6$7$8$9$ !== void 0 ? _$2$3$4$5$6$7$8$9$ : 'work';
 }
 
 function getOrCreateEvidenceCase(name, author, key) {
@@ -6092,13 +6103,13 @@ const evidenceCases = [...evidenceCasesByName.values()];
 function getEvidenceResults() {
   const query = evidenceSearch.toLowerCase();
   const candidates = [];
-  for (const item of evidenceCases) {
+  for (const item of evidenceCases) {var _evidenceSearchAliase;
     if (evidenceMedium !== 'all' && !item.media.includes(evidenceMedium)) continue;
-    const caseMatch = !query || [item.name,item.author,evidenceSearchAliases[item.name] ?? '',...item.tags,...item.media.map(id => evidenceMedia[id][0])]
-      .some(value => value.toLowerCase().includes(query));
-    const points = item.points.filter(point => caseMatch ||
-      [point.text,point.source ?? '',point.chapter ?? '',evidenceTopics[point.topic]].some(value => value.toLowerCase().includes(query)));
-    if (points.length) candidates.push({item, points});
+    const caseMatch = !query || [item.name, item.author, (_evidenceSearchAliase = evidenceSearchAliases[item.name]) !== null && _evidenceSearchAliase !== void 0 ? _evidenceSearchAliase : '', ...item.tags, ...item.media.map((id) => evidenceMedia[id][0])].
+    some((value) => value.toLowerCase().includes(query));
+    const points = item.points.filter((point) => {var _point$source, _point$chapter;return caseMatch ||
+      [point.text, (_point$source = point.source) !== null && _point$source !== void 0 ? _point$source : '', (_point$chapter = point.chapter) !== null && _point$chapter !== void 0 ? _point$chapter : '', evidenceTopics[point.topic]].some((value) => value.toLowerCase().includes(query));});
+    if (points.length) candidates.push({ item, points });
   }
   return candidates;
 }
@@ -6134,13 +6145,13 @@ const handoutEvidenceRefs = {
   }
 };
 
-function renderHandoutEvidence(title, cardNumber) {
-  const ref = handoutEvidenceRefs[state.currentChapter]?.[title];
-  if(!ref) return '';
+function renderHandoutEvidence(title, cardNumber) {var _handoutEvidenceRefs$, _evidenceData$find;
+  const ref = (_handoutEvidenceRefs$ = handoutEvidenceRefs[state.currentChapter]) === null || _handoutEvidenceRefs$ === void 0 ? void 0 : _handoutEvidenceRefs$[title];
+  if (!ref) return '';
   const [groupNumber, itemName, pointIndex, note] = ref;
-  const groupName = evidenceData.find(group => group.chapterIdx === groupNumber)?.chapter;
-  const item = libraryItems.find(entry => entry.chapter === groupName && entry.name === itemName);
-  if(!item?.points[pointIndex]) return '';
+  const groupName = (_evidenceData$find = evidenceData.find((group) => group.chapterIdx === groupNumber)) === null || _evidenceData$find === void 0 ? void 0 : _evidenceData$find.chapter;
+  const item = libraryItems.find((entry) => entry.chapter === groupName && entry.name === itemName);
+  if (!(item !== null && item !== void 0 && item.points[pointIndex])) return '';
   return `<aside class="handout-evidence" aria-label="讲义论据">
     <div class="handout-evidence-title">答题论据｜${escapeStudyText(item.name)}</div>
     <div class="handout-evidence-line"><p>${escapeStudyText(note)}</p>
@@ -6148,12 +6159,12 @@ function renderHandoutEvidence(title, cardNumber) {
   </aside>`;
 }
 
-function openHandoutEvidence(key, pointIndex, cardNumber) {
+function openHandoutEvidence(key, pointIndex, cardNumber) {var _card$querySelector;
   const item = libraryItems[key];
-  if(!item) return;
+  if (!item) return;
   const caseKey = evidenceCaseByItem.get(key);
   if (caseKey == null || item.points[pointIndex] == null) return;
-  const origin = {chapterIndex:state.currentChapter, cardNumber, key, pointIndex, previousTopic:evidenceTopic, previousMedium:evidenceMedium};
+  const origin = { chapterIndex: state.currentChapter, cardNumber, key, pointIndex, previousTopic: evidenceTopic, previousMedium: evidenceMedium };
   navigate('evidence');
   evidenceTrail = origin;
   evidenceTopic = legacyEvidenceTopic(item.chapterIndex, item.points[pointIndex]);
@@ -6161,22 +6172,23 @@ function openHandoutEvidence(key, pointIndex, cardNumber) {
   evidenceExpanded[caseKey] = true;
   render();
   const card = document.getElementById('evidence-' + caseKey);
-  card?.scrollIntoView({block:'start', behavior:'instant'});
-  card?.querySelector('button')?.focus({preventScroll:true});
+  card === null || card === void 0 || card.scrollIntoView({ block: 'start', behavior: 'instant' });
+  card === null || card === void 0 || (_card$querySelector = card.querySelector('button')) === null || _card$querySelector === void 0 || _card$querySelector.focus({ preventScroll: true });
 }
 
-function returnToHandoutEvidence() {
-  if(!evidenceTrail) return;
-  const {chapterIndex, cardNumber} = evidenceTrail;
+function returnToHandoutEvidence() {var _document$getElementB;
+  if (!evidenceTrail) return;
+  const { chapterIndex, cardNumber } = evidenceTrail;
   navigate('chapter', chapterIndex, 'handout');
   const card = document.getElementById('handout-card-' + cardNumber);
-  card?.scrollIntoView({block:'start', behavior:'instant'});
-  document.getElementById('handout-evidence-link-' + cardNumber)?.focus({preventScroll:true});
+  card === null || card === void 0 || card.scrollIntoView({ block: 'start', behavior: 'instant' });
+  (_document$getElementB = document.getElementById('handout-evidence-link-' + cardNumber)) === null || _document$getElementB === void 0 || _document$getElementB.focus({ preventScroll: true });
 }
 
 function renderEvidence() {
   const candidates = getEvidenceResults();
-  const topicCounts = Object.fromEntries(Object.keys(evidenceTopics).map(id => [id, 0]));
+  const topicCounts = {};
+  Object.keys(evidenceTopics).forEach(id => { topicCounts[id] = 0; });
   for (const {points} of candidates) {
     new Set(points.map(p => p.topic)).forEach(id => topicCounts[id]++);
   }
@@ -6247,31 +6259,31 @@ function renderEvidence() {
   return html + '</div></div>';
 }
 
-function setEvidenceTopic(topic) {
+function setEvidenceTopic(topic) {var _document$querySelect;
   evidenceTopic = topic;
   render();
-  document.querySelector(`[data-evidence-topic="${topic}"]`)?.focus({preventScroll:true});
+  (_document$querySelect = document.querySelector(`[data-evidence-topic="${topic}"]`)) === null || _document$querySelect === void 0 || _document$querySelect.focus({ preventScroll: true });
 }
 
-function setEvidenceMedium(medium) {
+function setEvidenceMedium(medium) {var _document$getElementB;
   evidenceMedium = medium;
   render();
-  document.getElementById('evidence-medium')?.focus({preventScroll:true});
+  (_document$getElementB = document.getElementById('evidence-medium')) === null || _document$getElementB === void 0 || _document$getElementB.focus({ preventScroll: true });
 }
 
-function resetEvidenceFilters() {
+function resetEvidenceFilters() {var _document$querySelect;
   evidenceTopic = 'all';
   evidenceMedium = 'all';
   evidenceSearch = '';
   document.getElementById('searchInput').value = '';
   render();
-  document.querySelector('[data-evidence-topic="all"]')?.focus({preventScroll:true});
+  (_document$querySelect = document.querySelector('[data-evidence-topic="all"]')) === null || _document$querySelect === void 0 || _document$querySelect.focus({ preventScroll: true });
 }
 
-function toggleEvidence(key) {
+function toggleEvidence(key) {var _document$querySelect;
   evidenceExpanded[key] = !evidenceExpanded[key];
   render();
-  document.querySelector('#evidence-' + key + ' button')?.focus({preventScroll:true});
+  (_document$querySelect = document.querySelector('#evidence-' + key + ' button')) === null || _document$querySelect === void 0 || _document$querySelect.focus({ preventScroll: true });
 }
 
 // ===== 题库渲染 =====
@@ -6294,46 +6306,46 @@ function renderQuiz() {
       <button type="button" class="quiz-subtab ${quizSubTab === 'yati' ? 'active' : ''}" aria-pressed="${quizSubTab === 'yati'}" data-quiz-tab="yati" onclick="setQuizSubTab('yati')">${uiIcon('cards')}押题卷<span class="quiz-subtab-count">${yatiTotal}</span></button>
     </div>`;
 
-  if(quizSubTab === 'real') {
+  if (quizSubTab === 'real') {
     // ===== 真题库 =====
-    const filtered = quizBank.filter(q => {
-      if(quizTypeFilter !== 'all' && q.type !== quizTypeFilter) return false;
-      if(quizChapterFilter !== 'all' && q.chapter !== quizChapterFilter) return false;
-      if(quizSearch) {
+    const filtered = quizBank.filter((q) => {
+      if (quizTypeFilter !== 'all' && q.type !== quizTypeFilter) return false;
+      if (quizChapterFilter !== 'all' && q.chapter !== quizChapterFilter) return false;
+      if (quizSearch) {
         const s = quizSearch.toLowerCase();
         return q.question.toLowerCase().includes(s) || q.answer.toLowerCase().includes(s);
       }
       return true;
     });
-    const chapters = [...new Set(quizBank.map(q => q.chapter))];
-    const types = [...new Set(quizBank.map(q => q.type))];
+    const chapters = [...new Set(quizBank.map((q) => q.chapter))];
+    const types = [...new Set(quizBank.map((q) => q.type))];
 
     html += `<div class="quiz-filters">
       <div class="quiz-filter-group">
         <span class="quiz-filter-label">题型：</span>
         <div class="quiz-filter-chips">
-          <div class="quiz-chip ${quizTypeFilter==='all'?'active':''}" onclick="setQuizType('all')">全部</div>
-          ${types.map(t => `<div class="quiz-chip ${quizTypeFilter===t?'active':''}" onclick="setQuizType('${t}')">${t}</div>`).join('')}
+          <div class="quiz-chip ${quizTypeFilter === 'all' ? 'active' : ''}" onclick="setQuizType('all')">全部</div>
+          ${types.map((t) => `<div class="quiz-chip ${quizTypeFilter === t ? 'active' : ''}" onclick="setQuizType('${t}')">${t}</div>`).join('')}
         </div>
       </div>
       <div class="quiz-filter-group">
         <span class="quiz-filter-label">章节：</span>
         <div class="quiz-filter-chips">
-          <div class="quiz-chip ${quizChapterFilter==='all'?'active':''}" onclick="setQuizChapter('all')">全部</div>
-          ${chapters.map(c => `<div class="quiz-chip ${quizChapterFilter===c?'active':''}" onclick="setQuizChapter('${c}')">${c.replace(/^第[一二三四五六七八九十]+章\s*/, '')}</div>`).join('')}
+          <div class="quiz-chip ${quizChapterFilter === 'all' ? 'active' : ''}" onclick="setQuizChapter('all')">全部</div>
+          ${chapters.map((c) => `<div class="quiz-chip ${quizChapterFilter === c ? 'active' : ''}" onclick="setQuizChapter('${c}')">${c.replace(/^第[一二三四五六七八九十]+章\s*/, '')}</div>`).join('')}
         </div>
       </div>
     </div>
     <div class="quiz-list">`;
 
-    if(filtered.length === 0) {
+    if (filtered.length === 0) {
       html += `<div class="quiz-empty">没有找到匹配的题目</div>`;
     } else {
       filtered.forEach((q, idx) => {
         const isExpanded = quizExpanded[q.id];
-        html += `<div class="quiz-card ${isExpanded?'expanded':''}" id="quiz-${q.id}">
+        html += `<div class="quiz-card ${isExpanded ? 'expanded' : ''}" id="quiz-${q.id}">
           <div class="quiz-card-header" onclick="toggleQuiz(${q.id})">
-            <div class="quiz-card-num">${idx+1}</div>
+            <div class="quiz-card-num">${idx + 1}</div>
             <div class="quiz-card-question">${q.question}</div>
             <div class="quiz-card-tags">
               <span class="quiz-tag type">${q.type}</span>
@@ -6351,7 +6363,7 @@ function renderQuiz() {
   } else {
     // ===== 押题卷 =====
     html += `<div class="quiz-list">`;
-    yatiBank.forEach(paper => {
+    yatiBank.forEach((paper) => {
       html += `<div class="yati-paper">
         <div class="yati-paper-head">
           <span class="yati-paper-badge">${paper.name}</span>
@@ -6359,20 +6371,20 @@ function renderQuiz() {
         </div>`;
 
       const query = quizSearch.toLowerCase();
-      const matched = paper.questions.filter(q => !query || [q.question, q.answer, q.chapter, q.type].some(text => text.toLowerCase().includes(query)));
-      if(!matched.length) html += '<div class="no-results">本套卷没有匹配的题目</div>';
+      const matched = paper.questions.filter((q) => !query || [q.question, q.answer, q.chapter, q.type].some((text) => text.toLowerCase().includes(query)));
+      if (!matched.length) html += '<div class="no-results">本套卷没有匹配的题目</div>';
       const typeOrder = ['名词解释', '简答题', '论述题'];
-      typeOrder.forEach(t => {
-        const qs = matched.filter(q => q.type === t);
-        if(qs.length === 0) return;
+      typeOrder.forEach((t) => {var _paper$sectionPoints;
+        const qs = matched.filter((q) => q.type === t);
+        if (qs.length === 0) return;
         html += `<div class="yati-section">
-          <div class="yati-section-title">${t}（${qs.length} 题${paper.sectionPoints?.[t] ? ` · ${paper.sectionPoints[t]} 分` : ''}）</div>
+          <div class="yati-section-title">${t}（${qs.length} 题${(_paper$sectionPoints = paper.sectionPoints) !== null && _paper$sectionPoints !== void 0 && _paper$sectionPoints[t] ? ` · ${paper.sectionPoints[t]} 分` : ''}）</div>
           <div class="quiz-list">`;
         qs.forEach((q, i) => {
           const isExpanded = yatiExpanded[q.id];
-          html += `<div class="quiz-card ${isExpanded?'expanded':''}" id="yati-${q.id}">
-            <div class="quiz-card-header${q.question.length > 80 && q.type==='论述题' ? ' is-long-prompt' : ''}" onclick="toggleYati(${q.id})">
-              <div class="quiz-card-num">${i+1}</div>
+          html += `<div class="quiz-card ${isExpanded ? 'expanded' : ''}" id="yati-${q.id}">
+            <div class="quiz-card-header${q.question.length > 80 && q.type === '论述题' ? ' is-long-prompt' : ''}" onclick="toggleYati(${q.id})">
+              <div class="quiz-card-num">${i + 1}</div>
               <div class="quiz-card-question">${escapeStudyText(q.question)}</div>
               <div class="quiz-card-tags">
                 <span class="quiz-tag type">${q.type}</span>
@@ -6396,10 +6408,10 @@ function renderQuiz() {
   return html;
 }
 
-function setQuizSubTab(tab) {
+function setQuizSubTab(tab) {var _document$querySelect;
   quizSubTab = tab;
   render();
-  document.querySelector(`[data-quiz-tab="${tab}"]`)?.focus({preventScroll:true});
+  (_document$querySelect = document.querySelector(`[data-quiz-tab="${tab}"]`)) === null || _document$querySelect === void 0 || _document$querySelect.focus({ preventScroll: true });
 }
 
 function toggleYati(id) {
@@ -6449,52 +6461,52 @@ function renderProgress() {
   return html;
 }
 
-function render({selectorLeft, revealChapter = false} = {}) {
-  selectorLeft ??= document.querySelector('.chapter-selector')?.scrollLeft;
+function render({ selectorLeft, revealChapter = false } = {}) {var _document$querySelect;
+  selectorLeft !== null && selectorLeft !== void 0 ? selectorLeft : selectorLeft = (_document$querySelect = document.querySelector('.chapter-selector')) === null || _document$querySelect === void 0 ? void 0 : _document$querySelect.scrollLeft;
   const content = document.getElementById('content');
   let html = '';
-  switch(state.page) {
-    case 'home': html = renderHome(); break;
-    case 'chapter': html = renderChapter(); break;
-    case 'search': html = renderSearch(); break;
-    case 'favorites': html = renderFavorites(); break;
-    case 'random': html = renderRandom(); break;
-    case 'daily': html = renderDaily(); break;
-    case 'evidence': html = renderEvidence(); break;
-    case 'quiz': html = renderQuiz(); break;
-    case 'progress': html = renderProgress(); break;
-    default: html = renderHome();
+  switch (state.page) {
+    case 'home':html = renderHome();break;
+    case 'chapter':html = renderChapter();break;
+    case 'search':html = renderSearch();break;
+    case 'favorites':html = renderFavorites();break;
+    case 'random':html = renderRandom();break;
+    case 'daily':html = renderDaily();break;
+    case 'evidence':html = renderEvidence();break;
+    case 'quiz':html = renderQuiz();break;
+    case 'progress':html = renderProgress();break;
+    default:html = renderHome();
   }
   stopHandoutDoodle();
   handoutDoodleSurfaces.clear();
   content.dataset.view = state.page;
   content.innerHTML = html;
-  if(state.page === 'chapter' && chapterSubTab === 'handout' && handoutDoodleHistory.size) {
-    for(const card of content.querySelectorAll('[data-hc-doodle-key]')) {
-      if(handoutDoodleHistory.has(card.dataset.hcDoodleKey)) attachHandoutDoodle(card).redraw();
+  if (state.page === 'chapter' && chapterSubTab === 'handout' && handoutDoodleHistory.size) {
+    for (const card of content.querySelectorAll('[data-hc-doodle-key]')) {
+      if (handoutDoodleHistory.has(card.dataset.hcDoodleKey)) attachHandoutDoodle(card).redraw();
     }
   }
   const selector = content.querySelector('.chapter-selector');
-  if(selector) {
-    selector.scrollLeft = selectorLeft ?? 0;
-    if(revealChapter) {
+  if (selector) {
+    selector.scrollLeft = selectorLeft !== null && selectorLeft !== void 0 ? selectorLeft : 0;
+    if (revealChapter) {
       const active = selector.querySelector('.active');
       const bounds = selector.getBoundingClientRect();
-      const item = active?.getBoundingClientRect();
-      if(item && item.left < bounds.left + 4) selector.scrollLeft += item.left - bounds.left - 4;
-      else if(item && item.right > bounds.right - 4) selector.scrollLeft += item.right - bounds.right + 4;
+      const item = active === null || active === void 0 ? void 0 : active.getBoundingClientRect();
+      if (item && item.left < bounds.left + 4) selector.scrollLeft += item.left - bounds.left - 4;else
+      if (item && item.right > bounds.right - 4) selector.scrollLeft += item.right - bounds.right + 4;
     }
     refreshChapterSkip(selector);
   }
-  document.querySelectorAll('.topnav .tab').forEach(el => {
-    const active = el.dataset.page === (state.searchOrigin?.page ?? state.page);
+  document.querySelectorAll('.topnav .tab').forEach((el) => {var _state$searchOrigin$p, _state$searchOrigin;
+    const active = el.dataset.page === ((_state$searchOrigin$p = (_state$searchOrigin = state.searchOrigin) === null || _state$searchOrigin === void 0 ? void 0 : _state$searchOrigin.page) !== null && _state$searchOrigin$p !== void 0 ? _state$searchOrigin$p : state.page);
     el.classList.toggle('active', active);
-    if(active) el.setAttribute('aria-current','page');
-    else el.removeAttribute('aria-current');
+    if (active) el.setAttribute('aria-current', 'page');else
+    el.removeAttribute('aria-current');
   });
   const input = document.getElementById('searchInput');
   input.placeholder = state.page === 'quiz' ? '搜索真题、押题…' : state.page === 'evidence' ? '搜作品、考点或押题卷…' : '搜索题目、知识点…';
-  input.setAttribute('aria-label', input.placeholder.replace('…',''));
+  input.setAttribute('aria-label', input.placeholder.replace('…', ''));
 }
 
 
@@ -6632,8 +6644,8 @@ function openModal(id) {
   save();
 }
 
-function closeModal(event) {
-  if(currentModalId === null || (event && event.target !== event.currentTarget)) return;
+function closeModal(event) {var _modalReturnFocus;
+  if (currentModalId === null || event && event.target !== event.currentTarget) return;
   const card = document.querySelector('[data-open-question="' + currentModalId + '"]');
   questionDoodle.setMode(false);
   document.getElementById('modalOverlay').classList.remove('show');
@@ -6642,8 +6654,8 @@ function closeModal(event) {
   document.querySelector('.topnav').inert = false;
   currentModalId = null;
   modalQueue = [];
-  const target = card?.offsetParent ? card : modalReturnFocus?.isConnected && modalReturnFocus !== document.body ? modalReturnFocus : document.querySelector('[data-collection][aria-pressed="true"], [data-status][aria-pressed="true"], .topnav .tab.active');
-  target?.focus({preventScroll: !card || target !== card});
+  const target = card !== null && card !== void 0 && card.offsetParent ? card : (_modalReturnFocus = modalReturnFocus) !== null && _modalReturnFocus !== void 0 && _modalReturnFocus.isConnected && modalReturnFocus !== document.body ? modalReturnFocus : document.querySelector('[data-collection][aria-pressed="true"], [data-status][aria-pressed="true"], .topnav .tab.active');
+  target === null || target === void 0 || target.focus({ preventScroll: !card || target !== card });
   modalReturnFocus = null;
 }
 
@@ -6675,44 +6687,44 @@ function toggleModalMaster() {
 }
 
 // 题目卡片与弹窗键盘操作
-document.addEventListener('keydown', function(e) {
-  if(e.defaultPrevented || e.isComposing) return;
-  if(currentModalId === null) {
-    if(e.target.id === 'searchInput' && e.key === 'Escape' && e.target.value) {
+document.addEventListener('keydown', function (e) {
+  if (e.defaultPrevented || e.isComposing) return;
+  if (currentModalId === null) {
+    if (e.target.id === 'searchInput' && e.key === 'Escape' && e.target.value) {
       e.preventDefault();
       clearStudySearch();
-    } else if(activeHandoutDoodle && !e.target.closest('input, textarea, select, [contenteditable], .paper-menu')) {
-      if(e.key === 'Escape') {
+    } else if (activeHandoutDoodle && !e.target.closest('input, textarea, select, [contenteditable], .paper-menu')) {
+      if (e.key === 'Escape') {
         e.preventDefault();
         stopHandoutDoodle(true);
         return;
       }
-      if(isDoodleUndoKey(e) && e.target.closest('.hc-card') === activeHandoutDoodle.card) {
+      if (isDoodleUndoKey(e) && e.target.closest('.hc-card') === activeHandoutDoodle.card) {
         e.preventDefault();
         activeHandoutDoodle.surface.undo();
         return;
       }
     }
-    if(e.target.matches('[data-open-question]') && (e.key === 'Enter' || e.code === 'Space')) {
+    if (e.target.matches('[data-open-question]') && (e.key === 'Enter' || e.code === 'Space')) {
       e.preventDefault();
       openModal(Number(e.target.dataset.openQuestion));
     }
     return;
   }
-  if(e.key === 'Tab') {
-    const items = [...document.querySelectorAll('#modalOverlay :is(button:not(:disabled), [tabindex="0"])')].filter(btn => btn.offsetParent);
+  if (e.key === 'Tab') {
+    const items = [...document.querySelectorAll('#modalOverlay :is(button:not(:disabled), [tabindex="0"])')].filter((btn) => btn.offsetParent);
     const i = items.indexOf(document.activeElement);
-    if(i < 0 || (e.shiftKey ? i === 0 : i === items.length - 1)) {
+    if (i < 0 || (e.shiftKey ? i === 0 : i === items.length - 1)) {var _items;
       e.preventDefault();
-      items[e.shiftKey ? items.length - 1 : 0]?.focus();
+      (_items = items[e.shiftKey ? items.length - 1 : 0]) === null || _items === void 0 || _items.focus();
     }
-  } else if(isDoodleUndoKey(e) && questionDoodle.enabled) {
+  } else if (isDoodleUndoKey(e) && questionDoodle.enabled) {
     e.preventDefault();
     questionDoodle.undo();
-  } else if(e.key === 'Escape') {
+  } else if (e.key === 'Escape') {
     e.preventDefault();
     closeModal();
-  } else if(e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
+  } else if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
     e.preventDefault();
     moveModalQuestion(e.key === 'ArrowLeft' ? -1 : 1);
   }
@@ -6722,9 +6734,12 @@ document.addEventListener('keydown', function(e) {
 document.getElementById('content').addEventListener('click', handleHandoutRecall);
 document.getElementById('content').addEventListener('click', handleHandoutDoodle);
 const topnav = document.querySelector('.topnav');
-new ResizeObserver(() => {
+function measureTopnav() {
   document.documentElement.style.setProperty('--measured-topnav-height', topnav.offsetHeight + 'px');
-}).observe(topnav);
+}
+measureTopnav();
+if(typeof ResizeObserver === 'function') new ResizeObserver(measureTopnav).observe(topnav);
+else window.addEventListener('resize', measureTopnav);
 document.documentElement.setAttribute('data-theme', state.theme);
 syncThemeMenu();
 const paperMenu = document.querySelector('.paper-menu');
@@ -6743,23 +6758,23 @@ document.addEventListener('scroll', event => {
 window.addEventListener('resize', () => refreshChapterSkip(), {passive:true});
 let handoutScrollFrame = 0;
 window.addEventListener('scroll', () => {
-  if(state.page !== 'chapter' || chapterSubTab !== 'handout' || handoutScrollFrame) return;
-  handoutScrollFrame = requestAnimationFrame(() => {
+  if (state.page !== 'chapter' || chapterSubTab !== 'handout' || handoutScrollFrame) return;
+  handoutScrollFrame = requestAnimationFrame(() => {var _lastHandoutJump;
     handoutScrollFrame = 0;
-    if(state.page !== 'chapter' || chapterSubTab !== 'handout') return;
-    if(lastHandoutJump?.target.isConnected && Math.abs(lastHandoutJump.y - window.scrollY) < 1) return;
+    if (state.page !== 'chapter' || chapterSubTab !== 'handout') return;
+    if ((_lastHandoutJump = lastHandoutJump) !== null && _lastHandoutJump !== void 0 && _lastHandoutJump.target.isConnected && Math.abs(lastHandoutJump.y - window.scrollY) < 1) return;
     lastHandoutJump = null;
     const anchors = document.querySelectorAll('[data-handout-anchor]');
-    if(!anchors.length) return;
+    if (!anchors.length) return;
     let active = anchors[0].dataset.handoutAnchor;
     const offset = parseFloat(getComputedStyle(anchors[0]).scrollMarginTop) + 3;
-    for(const anchor of anchors) {
-      if(anchor.getBoundingClientRect().top > offset) break;
+    for (const anchor of anchors) {
+      if (anchor.getBoundingClientRect().top > offset) break;
       active = anchor.dataset.handoutAnchor;
     }
     setHandoutTocCurrent(active);
   });
-}, {passive:true});
+}, { passive: true });
 // 键盘快捷键
 document.addEventListener('keydown', function(e) {
   if(e.defaultPrevented || e.isComposing || currentModalId !== null || e.target.closest('input, textarea, select, [contenteditable]')) return;
@@ -6812,7 +6827,7 @@ function renderDoodlePenTools(target = '本卡') {
 }
 
 class DoodleSurface {
-  constructor({canvas, controls, toggle, labels, frame, history, key, onMode, pen}) {
+  constructor({ canvas, controls, toggle, labels, frame, history, key, onMode, pen }) {
     this.canvas = canvas;
     this.ctx = canvas.getContext('2d');
     this.controls = controls;
@@ -6822,7 +6837,7 @@ class DoodleSurface {
     this.history = history;
     this.key = key;
     this.onMode = onMode;
-    this.pen = pen || {color:'blue', size:4, eraser:false};
+    this.pen = pen || { color: 'blue', size: 4, eraser: false };
     this.stroke = null;
     this.enabled = false;
     this.width = 0;
@@ -6833,11 +6848,11 @@ class DoodleSurface {
     this.eraserButton = controls.querySelector('[data-ink-action="eraser"]');
     this.undoButton = controls.querySelector('[data-ink-action="undo"]');
     this.clearButton = controls.querySelector('[data-ink-action="clear"]');
-    if(!this.ctx) { toggle.disabled = true; return; }
-    canvas.addEventListener('pointerdown', event => this.begin(event));
-    canvas.addEventListener('pointermove', event => this.extend(event));
-    for(const type of ['pointerup','pointercancel','lostpointercapture']) canvas.addEventListener(type, event => this.finish(event));
-    controls.addEventListener('click', event => this.useTool(event));
+    if (!this.ctx) {toggle.disabled = true;return;}
+    canvas.addEventListener('pointerdown', (event) => this.begin(event));
+    canvas.addEventListener('pointermove', (event) => this.extend(event));
+    for (const type of ['pointerup', 'pointercancel', 'lostpointercapture']) canvas.addEventListener(type, (event) => this.finish(event));
+    controls.addEventListener('click', (event) => this.useTool(event));
   }
 
   sync() {
@@ -6845,19 +6860,19 @@ class DoodleSurface {
       button.classList.toggle('active', pressed);
       button.setAttribute('aria-pressed', String(pressed));
     };
-    const {enabled, pen} = this;
+    const { enabled, pen } = this;
     press(this.toggle, enabled);
     this.toggle.querySelector('span').textContent = this.labels[Number(enabled)];
     this.canvas.classList.toggle('active', enabled);
     this.canvas.classList.toggle('erasing', enabled && pen.eraser);
     press(this.eraserButton, pen.eraser);
-    for(const btn of this.colors) press(btn, !pen.eraser && btn.dataset.color === pen.color);
-    for(const btn of this.sizes) press(btn, !pen.eraser && Number(btn.dataset.size) === pen.size);
+    for (const btn of this.colors) press(btn, !pen.eraser && btn.dataset.color === pen.color);
+    for (const btn of this.sizes) press(btn, !pen.eraser && Number(btn.dataset.size) === pen.size);
     const history = this.history.get(this.key()) || [];
     this.undoButton.disabled = !enabled || !history.length;
     let hasInk = false;
-    for(let i = history.length - 1; i >= 0 && !history[i].clear; i--) {
-      if(!history[i].eraser) { hasInk = true; break; }
+    for (let i = history.length - 1; i >= 0 && !history[i].clear; i--) {
+      if (!history[i].eraser) {hasInk = true;break;}
     }
     this.clearButton.disabled = !enabled || !hasInk;
   }
@@ -6872,21 +6887,21 @@ class DoodleSurface {
 
   useTool(event) {
     const button = event.target.closest('button');
-    if(!button || !this.enabled) return;
-    const {color, size, inkAction} = button.dataset;
-    if(inkAction === 'undo') { this.undo(); return; }
-    if(inkAction === 'clear') { this.clear(); return; }
-    if(!color && !size && inkAction !== 'eraser') return;
+    if (!button || !this.enabled) return;
+    const { color, size, inkAction } = button.dataset;
+    if (inkAction === 'undo') {this.undo();return;}
+    if (inkAction === 'clear') {this.clear();return;}
+    if (!color && !size && inkAction !== 'eraser') return;
     this.finish();
-    if(color) this.pen.color = color;
-    if(size) this.pen.size = Number(size);
+    if (color) this.pen.color = color;
+    if (size) this.pen.size = Number(size);
     this.pen.eraser = inkAction === 'eraser' && !this.pen.eraser;
     this.sync();
   }
 
   paint(stroke, from = 0, ink = getComputedStyle(this.controls)) {
-    const {ctx, width, height, origin} = this;
-    if(stroke.maxY + stroke.size < origin || stroke.minY - stroke.size > origin + height) return;
+    const { ctx, width, height, origin } = this;
+    if (stroke.maxY + stroke.size < origin || stroke.minY - stroke.size > origin + height) return;
     ctx.globalCompositeOperation = stroke.eraser ? 'destination-out' : 'source-over';
     const color = ink.getPropertyValue('--ink-' + stroke.color).trim();
     ctx.strokeStyle = color;
@@ -6896,22 +6911,22 @@ class DoodleSurface {
     ctx.lineJoin = 'round';
     const points = stroke.points;
     ctx.beginPath();
-    if(from === 0 && points.length === 1) {
+    if (from === 0 && points.length === 1) {
       ctx.arc(points[0].x * width, points[0].y, stroke.size / 2, 0, Math.PI * 2);
       ctx.fill();
       return;
     }
     ctx.moveTo(points[from].x * width, points[from].y);
-    for(let i = from + 1; i < points.length; i++) ctx.lineTo(points[i].x * width, points[i].y);
+    for (let i = from + 1; i < points.length; i++) ctx.lineTo(points[i].x * width, points[i].y);
     ctx.stroke();
   }
 
   redraw(force = true) {
-    if(!this.ctx || this.key() === null) return;
+    if (!this.ctx || this.key() === null) return;
     const frame = this.frame();
-    if(!frame || !frame.width || !frame.height) {
+    if (!frame || !frame.width || !frame.height) {
       // Release the backing bitmap of cards outside the viewport. Strokes are not discarded.
-      if(this.width) {
+      if (this.width) {
         this.finish();
         this.canvas.width = this.canvas.height = 1;
         this.canvas.style.height = '0px';
@@ -6919,98 +6934,98 @@ class DoodleSurface {
       }
       return;
     }
-    const {width, height, origin} = frame;
-    const {canvas, ctx} = this;
+    const { width, height, origin } = frame;
+    const { canvas, ctx } = this;
     const sameFrame = width === this.width && height === this.height && origin === this.origin;
-    if(!force && sameFrame) return;
-    if(this.stroke && (width !== this.width || origin !== this.origin)) this.finish();
-    const scale = Math.min(window.devicePixelRatio || 1, 2, 4096 / Math.max(width,height));
-    const bw = Math.max(1, Math.round(width * scale)), bh = Math.max(1, Math.round(height * scale));
-    if(canvas.width !== bw) canvas.width = bw;
-    if(canvas.height !== bh) canvas.height = bh;
-    if(this.height !== height) canvas.style.height = height + 'px';
-    if(this.origin !== origin) canvas.style.top = origin + 'px';
+    if (!force && sameFrame) return;
+    if (this.stroke && (width !== this.width || origin !== this.origin)) this.finish();
+    const scale = Math.min(window.devicePixelRatio || 1, 2, 4096 / Math.max(width, height));
+    const bw = Math.max(1, Math.round(width * scale)),bh = Math.max(1, Math.round(height * scale));
+    if (canvas.width !== bw) canvas.width = bw;
+    if (canvas.height !== bh) canvas.height = bh;
+    if (this.height !== height) canvas.style.height = height + 'px';
+    if (this.origin !== origin) canvas.style.top = origin + 'px';
     this.width = width;
     this.height = height;
     this.origin = origin;
-    ctx.setTransform(bw/width, 0, 0, bh/height, 0, -origin * bh/height);
+    ctx.setTransform(bw / width, 0, 0, bh / height, 0, -origin * bh / height);
     ctx.clearRect(0, origin, width, height);
     const history = this.history.get(this.key()) || [];
     const ink = getComputedStyle(this.controls);
     let start = history.length;
-    while(start > 0 && !history[start - 1].clear) start--;
-    for(let i = start; i < history.length; i++) this.paint(history[i], 0, ink);
-    if(this.stroke) this.paint(this.stroke, 0, ink);
+    while (start > 0 && !history[start - 1].clear) start--;
+    for (let i = start; i < history.length; i++) this.paint(history[i], 0, ink);
+    if (this.stroke) this.paint(this.stroke, 0, ink);
   }
 
   point(event, rect) {
-    return {x:(event.clientX - rect.left) / rect.width, y:this.origin + (event.clientY - rect.top) * this.height / rect.height};
+    return { x: (event.clientX - rect.left) / rect.width, y: this.origin + (event.clientY - rect.top) * this.height / rect.height };
   }
 
   begin(event) {
-    if(!this.enabled || this.key() === null || this.stroke || !event.isPrimary || event.button !== 0 ||
-        (this.pen.eraser && this.clearButton.disabled) || !this.width) return;
+    if (!this.enabled || this.key() === null || this.stroke || !event.isPrimary || event.button !== 0 ||
+    this.pen.eraser && this.clearButton.disabled || !this.width) return;
     event.preventDefault();
     this.canvas.setPointerCapture(event.pointerId);
     const point = this.point(event, this.canvas.getBoundingClientRect());
-    const {color, size, eraser} = this.pen;
-    this.stroke = {id:this.key(), pointerId:event.pointerId, color, size:eraser ? Math.max(14,size*4) : size,
-      eraser, minY:point.y, maxY:point.y, points:[point]};
+    const { color, size, eraser } = this.pen;
+    this.stroke = { id: this.key(), pointerId: event.pointerId, color, size: eraser ? Math.max(14, size * 4) : size,
+      eraser, minY: point.y, maxY: point.y, points: [point] };
     this.paint(this.stroke);
   }
 
-  extend(event) {
+  extend(event) {var _event$getCoalescedEv;
     const stroke = this.stroke;
-    if(!stroke || event.pointerId !== stroke.pointerId) return;
+    if (!stroke || event.pointerId !== stroke.pointerId) return;
     const rect = this.canvas.getBoundingClientRect();
-    if(!rect.width || !rect.height) return;
-    const samples = event.getCoalescedEvents?.();
+    if (!rect.width || !rect.height) return;
+    const samples = (_event$getCoalescedEv = event.getCoalescedEvents) === null || _event$getCoalescedEv === void 0 ? void 0 : _event$getCoalescedEv.call(event);
     const from = stroke.points.length - 1;
-    for(const sample of samples?.length ? samples : [event]) {
+    for (const sample of samples !== null && samples !== void 0 && samples.length ? samples : [event]) {
       const point = this.point(sample, rect);
       const previous = stroke.points[stroke.points.length - 1];
-      if(point.x !== previous.x || point.y !== previous.y) {
+      if (point.x !== previous.x || point.y !== previous.y) {
         stroke.points.push(point);
         stroke.minY = Math.min(stroke.minY, point.y);
         stroke.maxY = Math.max(stroke.maxY, point.y);
       }
     }
-    if(stroke.points.length > from + 1) this.paint(stroke, from);
+    if (stroke.points.length > from + 1) this.paint(stroke, from);
   }
 
   finish(event) {
     const stroke = this.stroke;
-    if(!stroke || (event && event.pointerId !== stroke.pointerId)) return;
-    if(event?.type === 'pointerup') this.extend(event);
+    if (!stroke || event && event.pointerId !== stroke.pointerId) return;
+    if ((event === null || event === void 0 ? void 0 : event.type) === 'pointerup') this.extend(event);
     this.stroke = null;
-    if(this.canvas.hasPointerCapture(stroke.pointerId)) this.canvas.releasePointerCapture(stroke.pointerId);
-    if(!this.history.has(stroke.id)) this.history.set(stroke.id, []);
+    if (this.canvas.hasPointerCapture(stroke.pointerId)) this.canvas.releasePointerCapture(stroke.pointerId);
+    if (!this.history.has(stroke.id)) this.history.set(stroke.id, []);
     this.history.get(stroke.id).push(stroke);
     this.sync();
   }
 
   undo() {
-    if(!this.enabled) return;
+    if (!this.enabled) return;
     this.finish();
     const key = this.key();
     const history = this.history.get(key);
-    if(!history?.length) return;
+    if (!(history !== null && history !== void 0 && history.length)) return;
     const hadFocus = document.activeElement === this.undoButton;
     history.pop();
-    if(!history.length) this.history.delete(key);
+    if (!history.length) this.history.delete(key);
     this.redraw();
     this.sync();
-    if(this.undoButton.disabled && hadFocus) this.toggle.focus({preventScroll:true});
+    if (this.undoButton.disabled && hadFocus) this.toggle.focus({ preventScroll: true });
   }
 
   clear() {
     this.finish();
-    if(this.clearButton.disabled) return;
+    if (this.clearButton.disabled) return;
     const hadFocus = document.activeElement === this.clearButton;
-    this.history.get(this.key()).push({clear:true});
+    this.history.get(this.key()).push({ clear: true });
     this.redraw();
     this.sync();
-    if(hadFocus) this.undoButton.focus({preventScroll:true});
+    if (hadFocus) this.undoButton.focus({ preventScroll: true });
   }
 }
 
@@ -7053,9 +7068,13 @@ const questionDoodle = new DoodleSurface({
 });
 questionDoodle.toggle.addEventListener('click', () => questionDoodle.setMode(!questionDoodle.enabled));
 questionDoodleScroller.addEventListener('scroll', () => questionDoodle.redraw(false), {passive:true});
-const questionDoodleResize = new ResizeObserver(() => questionDoodle.redraw());
-questionDoodleResize.observe(questionDoodleScroller);
-questionDoodleResize.observe(questionDoodleSheet);
+if(typeof ResizeObserver === 'function') {
+  const questionDoodleResize = new ResizeObserver(() => questionDoodle.redraw());
+  questionDoodleResize.observe(questionDoodleScroller);
+  questionDoodleResize.observe(questionDoodleSheet);
+} else {
+  window.addEventListener('resize', () => questionDoodle.redraw());
+}
 
 const handoutDoodleHistory = new Map();
 const handoutDoodleSurfaces = new Map();
@@ -7072,7 +7091,8 @@ function attachHandoutDoodle(card) {
     </div>
     <p class="doodle-hint"><span class="doodle-hint-mouse">拖动圈画，滚轮滚动。</span><span class="doodle-hint-touch">正文圈画，两侧滑动。</span>刷新会清空笔迹。</p>`;
   const sheet = card.querySelector('.hc-card-body');
-  const lastPara = [...sheet.querySelectorAll(':scope > .hc-para')].at(-1);
+  const paragraphs = sheet.querySelectorAll(':scope > .hc-para');
+  const lastPara = paragraphs[paragraphs.length - 1];
   const canvas = document.createElement('canvas');
   canvas.className = 'doodle-canvas hc-doodle-canvas';
   canvas.width = canvas.height = 1;
@@ -7110,24 +7130,24 @@ function stopHandoutDoodle(restoreFocus = false) {
   redrawHandoutDoodles(false);
 }
 
-function handleHandoutDoodle(event) {
+function handleHandoutDoodle(event) {var _activeHandoutDoodle;
   const button = event.target.closest('[data-handout-doodle]');
-  if(!button) return;
+  if (!button) return;
   const card = button.closest('.hc-card');
-  if(activeHandoutDoodle?.card === card) {
+  if (((_activeHandoutDoodle = activeHandoutDoodle) === null || _activeHandoutDoodle === void 0 ? void 0 : _activeHandoutDoodle.card) === card) {
     stopHandoutDoodle(button.dataset.handoutDoodle === 'done');
     return;
   }
   stopHandoutDoodle();
   const surface = attachHandoutDoodle(card);
-  if(!surface.ctx) return;
+  if (!surface.ctx) return;
   handoutDoodlePen.eraser = false;
   const toolbar = surface.controls;
-  activeHandoutDoodle = {card, surface};
+  activeHandoutDoodle = { card, surface };
   surface.setMode(true);
   // In a short viewport, keep the newly opened tools in reach without moving other cards.
   const bounds = toolbar.getBoundingClientRect();
-  if(bounds.bottom > innerHeight - 22) toolbar.scrollIntoView({block:'center'});
+  if (bounds.bottom > innerHeight - 22) toolbar.scrollIntoView({ block: 'center' });
   redrawHandoutDoodles(false);
 }
 
@@ -7142,9 +7162,9 @@ window.addEventListener('resize', () => {
   questionDoodle.redraw();
   redrawHandoutDoodles();
 }, {passive:true});
-window.addEventListener('blur', () => {
+window.addEventListener('blur', () => {var _activeHandoutDoodle;
   questionDoodle.finish();
-  activeHandoutDoodle?.surface.finish();
+  (_activeHandoutDoodle = activeHandoutDoodle) === null || _activeHandoutDoodle === void 0 || _activeHandoutDoodle.surface.finish();
 });
 
 render();

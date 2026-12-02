@@ -108,6 +108,13 @@ a:focus-visible { outline: 3px solid var(--rust); outline-offset: 4px; }
   .footer { flex-direction: column; gap: 5px; }
 }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; } }
+@supports not (width: clamp(1px, 2vw, 3px)) {
+  :root { --gutter:24px; }
+  .frame { width:calc(100% - 48px); max-width:1408px; margin:0 auto; }
+  .hero h1 { font-size:42px; }
+  .brand-mark { width:44px; }
+  .countdown-number { font-size:52px; }
+}
 </style>
 </head>
 <body>
@@ -172,15 +179,12 @@ a:focus-visible { outline: 3px solid var(--rust); outline-offset: 4px; }
   // 按北京时间的日历日计数。初试日期：研招网 /yzwb/。
   const examStart = Date.UTC(2026, 11, 19);
   const examEnd = Date.UTC(2026, 11, 20);
-  const beijingDate = new Intl.DateTimeFormat('zh-CN', {
-    timeZone: 'Asia/Shanghai', year: 'numeric', month: 'numeric', day: 'numeric'
-  });
   const label = document.getElementById('countdownLabel');
   const reading = document.getElementById('countdownReading');
   const days = document.getElementById('countdownDays');
   function updateCountdown() {
-    const parts = Object.fromEntries(beijingDate.formatToParts(new Date()).map(({type, value}) => [type, value]));
-    const today = Date.UTC(Number(parts.year), Number(parts.month) - 1, Number(parts.day));
+    const dayMs = 86400000;
+    const today = Math.floor((Date.now() + 8 * 3600000) / dayMs) * dayMs;
     reading.hidden = today >= examStart;
     if (today < examStart) {
       label.textContent = '距 2027 考研初试';

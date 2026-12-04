@@ -340,6 +340,70 @@ td:first-child { font-family:Georgia,var(--serif); }
   .en { font:18px/1.6 Georgia,var(--serif); }
   .training-module { grid-template-columns:minmax(0,1fr) minmax(0,.65fr) auto; }
 }
+:root:not([data-theme=dark]) {
+  --paper:#faf9f3; --sheet:#fffcf7; --wash:#f0f4e9; --wash-strong:#e4efde;
+  --ink:#172820; --text:#35483c; --muted:#526457; --accent:#1f5c43; --on-accent:#fffdf5;
+  --line:#d8e0d2; --rule:#aebdaa; --gold:#876039; --gold-line:#ac8455;
+  --hero:#e6efdf; --hero-ink:#193b2b; --hero-muted:#394f42; --hero-cta:#24523e; --hero-cta-hover:#194331;
+  --recall:#f0e7d5; --recall-ink:#503c25; --module-warm:#f2ecdE;
+}
+.topnav .tab:focus { outline:none; }
+.topnav .tab:focus-visible { background:var(--wash-strong); }
+.topnav .tab.active { background:var(--wash); border-bottom-color:var(--accent); border-radius:7px 7px 0 0; }
+.topnav .tab { padding-inline:3px; }
+.eng-recall-layout .content-header { padding:clamp(15px,2.1vw,28px); border-radius:12px; }
+.eng-recall-layout .content-header h1 { color:var(--accent); font:750 clamp(29px,3.5vw,51px)/1.2 var(--serif); }
+.eng-recall-layout .toc { border-radius:10px; }
+.eng-recall-layout .toc-item.active,.eng-recall-layout .toc-subitem.active { box-shadow:inset 2px 0 var(--accent); }
+.eng-recall-layout .short-writing-pair,.eng-recall-layout .card.template {
+  margin:0; padding:15px 12px 13px; background:transparent; border:0; border-bottom:1px solid var(--line); border-radius:0;
+}
+.eng-recall-layout .zh { padding:8px 12px; border-radius:6px; }
+.eng-recall-layout.eng-hide-chinese .zh { display:none; }
+.recall-sidebar {
+  min-width:0; padding:14px; border:1px solid var(--line); border-radius:10px;
+  background:var(--sheet); color:var(--ink);
+}
+.recall-sidebar h2 { margin:0 0 9px; color:var(--accent); font:750 21px/1.35 var(--serif); }
+.recall-sidebar h3 { margin:0 0 6px; font:700 16px/1.45 var(--serif); }
+.recall-side-controls { display:flex; flex-wrap:wrap; gap:7px; }
+.recall-side-controls button {
+  flex:1 0 auto; min-height:42px; padding:5px 12px; border:1px solid var(--rule); border-radius:7px;
+  background:var(--wash); color:var(--accent); font-weight:700; white-space:nowrap;
+}
+.recall-side-controls .recall-start { background:var(--accent); border-color:var(--accent); color:var(--on-accent); }
+.recall-side-controls button:hover { filter:brightness(.96); }
+.recall-slots { padding-top:12px; margin-top:14px; border-top:1px solid var(--line); }
+.recall-slots ul { padding:0; margin:0; list-style:none; }
+.recall-slots li { padding:5px 8px; margin:5px 0; border-radius:6px; background:var(--wash); color:var(--text); overflow-wrap:anywhere; }
+.recall-slot-link { color:var(--accent); font-size:14px; }
+.recall-sidebar [hidden] { display:none!important; }
+@media(min-width:1140px) {
+  .eng-recall-layout.content-layout {
+    width:100%; max-width:1500px;
+    grid-template-columns:minmax(180px,215px) minmax(0,1fr) minmax(220px,260px);
+    gap:clamp(14px,2vw,28px);
+  }
+  .recall-sidebar { position:sticky; top:calc(var(--header-height) + 18px); }
+  .recall-side-controls { display:block; }
+  .recall-side-controls button { width:100%; }
+  .recall-side-controls button + button { margin-top:7px; }
+}
+@media(min-width:841px) and (max-width:1139px) {
+  .eng-recall-layout .toc { grid-column:1; grid-row:1 / span 2; }
+  .eng-recall-layout .recall-sidebar { grid-column:2; grid-row:1; }
+  .eng-recall-layout .content-main { grid-column:2; grid-row:2; }
+  .recall-sidebar h2 { font-size:17px; }
+}
+@media(max-width:840px) {
+  .eng-recall-layout .toc { grid-row:1; }
+  .eng-recall-layout .recall-sidebar { grid-row:2; }
+  .eng-recall-layout .content-main { grid-row:3; }
+  .eng-recall-layout.content-layout { row-gap:10px; }
+  .recall-sidebar { padding:9px 10px; }
+  .recall-sidebar h2 { font-size:16px; }
+  .recall-slots { display:none; }
+}
 </style>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2040%2040%22%3E%3Crect%20width%3D%2240%22%20height%3D%2240%22%20rx%3D%2210%22%20fill%3D%22%232458b9%22%2F%3E%3Cpath%20fill%3D%22%23fff%22%20d%3D%22M13%2010h15v4H18v4h8v4h-8v4h10v4H13z%22%2F%3E%3C%2Fsvg%3E">
 </head>
@@ -2211,6 +2275,106 @@ function ensureDictationInit() {
   dictationInitialized = true;
   initDictation();
 }
+
+</script>
+<script>
+(function(){
+  const readers = {
+    dynamic: '#d5',
+    static: '#s5',
+    'short-writing': '#short-template-4'
+  };
+
+  Object.keys(readers).forEach(function(pageId){
+    const layout = document.querySelector('#page-' + pageId + ' .content-layout');
+    const main = layout.querySelector('.content-main');
+    const panel = document.createElement('aside');
+    panel.className = 'recall-sidebar';
+    panel.setAttribute('aria-label', '背诵辅助');
+    panel.innerHTML = '<h2>背诵辅助</h2>' +
+      '<div class="recall-side-controls"><button type="button" class="recall-start">开始默写</button>' +
+      '<button type="button" class="recall-mask" aria-pressed="false">遮住中文</button></div>' +
+      '<div class="recall-slots"><h3>替换词</h3><ul></ul>' +
+      '<a class="recall-slot-link">查看替换词表</a></div>';
+    layout.classList.add('eng-recall-layout');
+    layout.appendChild(panel);
+    const list = panel.querySelector('ul');
+    const table = panel.querySelector('.recall-slot-link');
+    table.href = readers[pageId];
+    table.addEventListener('click', function(event){
+      const target = layout.querySelector(readers[pageId]);
+      if (!target) return;
+      event.preventDefault();
+      target.tabIndex = -1;
+      target.focus({preventScroll:true});
+      target.scrollIntoView({block:'start'});
+    });
+
+    panel.querySelector('.recall-start').addEventListener('click', function(){
+      switchPage('dictation');
+      const filter = document.querySelector('.dict-filter-btn[data-type="' + pageId + '"]');
+      if (filter.getAttribute('aria-pressed') !== 'true') filter.click();
+      filter.focus({preventScroll:true});
+    });
+
+    const mask = panel.querySelector('.recall-mask');
+    mask.addEventListener('click', function(){
+      const hidden = layout.classList.toggle('eng-hide-chinese');
+      mask.setAttribute('aria-pressed', String(hidden));
+      mask.textContent = hidden ? '显示中文' : '遮住中文';
+    });
+
+    function fillSlots(cards){
+      const slots = [];
+      for (const card of cards) {
+        const english = card.querySelector('.en');
+        if (!english) continue;
+        const blanks = Array.from(english.querySelectorAll('.blank'), function(text){return text.textContent.trim()});
+        const labels = english.textContent.match(/【[^】]{1,24}】/g) || [];
+        blanks.concat(labels).forEach(function(entry){
+          const word = entry.replace(/[【】]/g, '').trim();
+          if (word && slots.indexOf(word) < 0) slots.push(word);
+        });
+        if (slots.length >= 3) break;
+      }
+      list.textContent = '';
+      slots.slice(0, 3).forEach(function(word){
+        const row = document.createElement('li');
+        row.textContent = word;
+        list.appendChild(row);
+      });
+      list.hidden = !slots.length;
+    }
+
+    function showFrom(target){
+      const cards = [];
+      for (let row = target && target.nextElementSibling; row && cards.length < 6; row = row.nextElementSibling) {
+        if (row.matches('h2,h3,h4')) break;
+        if (row.matches('.card,.sentence-card')) cards.push(row);
+      }
+      fillSlots(cards);
+    }
+
+    const first = main.querySelector('.mini-title');
+    if (first) showFrom(first);
+    layout.querySelectorAll('.toc-item,.toc-subitem').forEach(function(link){
+      link.addEventListener('click', function(){
+        const target = document.getElementById(link.hash.slice(1));
+        if (!target) return;
+        if (target.matches('.mini-title')) {
+          showFrom(target);
+        } else {
+          const cards = [];
+          for (let row = target.nextElementSibling; row && cards.length < 6; row = row.nextElementSibling) {
+            if (row.matches('.sub-title,.section-title')) break;
+            if (row.matches('.card,.sentence-card')) cards.push(row);
+          }
+          fillSlots(cards);
+        }
+      });
+    });
+  });
+})();
 
 </script></body>
 </html>

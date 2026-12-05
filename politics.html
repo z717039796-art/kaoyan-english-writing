@@ -191,15 +191,18 @@ main{padding-bottom:48px}.mast{min-height:68px}.menu a{padding-top:18px;padding-
 .mind-line.branch-3{stroke:#7b874c}
 .mind-line.primary-line{stroke-width:3.6}
 .mind-line.on-path{stroke:#a36d18;stroke-width:5}
-.mind-node{position:absolute;display:flex;align-items:center;gap:2px;min-height:50px;padding:8px 10px 8px 13px;border:1px solid #a7b8a4;border-radius:13px;background:#fffdf6;color:#172d24;font-size:15px;line-height:1.5;cursor:default}
+.mind-node{position:absolute;display:flex;align-items:center;gap:2px;width:-webkit-max-content;width:max-content;min-height:37px;padding:8px 10px 8px 13px;border:1px solid #a7b8a4;border-radius:13px;background:#fffdf6;color:#172d24;font-size:15px;line-height:1.5;cursor:default}
 .mind-node.branch-1{border-color:#c6a773}
 .mind-node.branch-2{border-color:#8eae9d}
 .mind-node.branch-3{border-color:#adb38a}
-.mind-node.level-0{display:block;min-height:94px;padding:14px 18px 16px;border:4px double #e1ecdf;border-radius:28px;background:#194535;color:#fffdf5;font:700 25px/1.3 var(--title);text-align:center;box-shadow:0 3px 8px #1d402a20}
-.mind-node.level-1{min-height:60px;padding:7px 30px 7px 14px;border-radius:20px;border:1.5px solid #61856e;background:#e4ede2;font:700 22px/1.28 var(--title)}
+.mind-node.level-0{display:block;min-height:56px;padding:10px 13px 11px;border:4px double #e1ecdf;border-radius:28px;background:#194535;color:#fffdf5;font:700 25px/1.3 var(--title);text-align:center;box-shadow:0 3px 8px #1d402a20}
+.mind-node.level-1{min-height:42px;padding:7px 14px;border-radius:20px;border:1.5px solid #61856e;background:#e4ede2;font:700 22px/1.28 var(--title)}
 .mind-node.level-1.branch-1{background:#f7ebd1;border-color:#b5873b}
 .mind-node.level-1.branch-2{background:#e5eee8;border-color:#729787}
 .mind-node.level-1.branch-3{background:#eeeedf;border-color:#909960}
+.mind-node.mind-node-prose{min-height:0;padding:6px 10px;border-width:0 0 0 2px;border-radius:3px 7px 7px 3px;background:#edf1e8;font:600 18px/1.48 var(--body)}
+.mind-node.mind-node-prose.branch-1{background:#f6edda}
+.mind-node.mind-node-prose.branch-3{background:#f0efe3}
 .mind-source-number{display:block;margin-bottom:3px;color:#ebd298;font:700 12px/1.2 var(--body);letter-spacing:.12em}
 .mind-node-text{min-width:0;flex:1;overflow-wrap:anywhere;user-select:text;-webkit-user-select:text;cursor:text}
 .mind-toggle{display:inline-flex;align-items:center;justify-content:center;padding:0;line-height:1;font-family:var(--body);color:var(--green)}
@@ -294,7 +297,7 @@ main{padding-bottom:48px}.mast{min-height:68px}.menu a{padding-top:18px;padding-
 .mindmap-related a{padding:3px 0;display:inline-block}
 .mindmap-related small{color:#556c60;white-space:nowrap}
 .study-comparison .mindmap-source{font-size:12px;margin:0;padding:6px 11px 7px}
-.mind-node.level-0 .mind-node-text{text-wrap:balance}
+.mind-node.level-0 .mind-node-text{display:block;text-wrap:balance}
 .mind-node-text{cursor:pointer}
 .mind-node-text:focus-visible{outline:2px solid #bc8835;outline-offset:3px;border-radius:2px}
 .mind-cross{color:#446454;flex:none;font-size:12px}
@@ -421,6 +424,12 @@ main{padding-bottom:48px}.mast{min-height:68px}.menu a{padding-top:18px;padding-
 .mind-node.level-0{background:#dce9da;border:2px solid #557760;color:#17392a}
 .mind-source-number{color:#5b7140}
 .mind-node.is-selected:not(.level-0){background:#f6e8c9;border-color:#ac7730}
+.mind-node.mind-node-prose.is-selected,.mind-node.mind-node-prose.is-match{background:#f6e8c9;border-left-color:#ac7730;box-shadow:none}
+@media(max-width:600px){
+ .mind-node.level-0{font-size:20px;padding:8px 9px}
+ .mind-node.level-1{font-size:18px;padding:6px 10px}
+ .mind-node.mind-node-prose{font-size:16px;padding:6px 8px}
+}
 @media(min-width:1120px){
  .chapter-view .frame{width:calc(100% - 44px);max-width:1512px}
  .workspace.study-workspace{display:grid;grid-template-columns:clamp(210px,17.3vw,260px) minmax(0,1fr);gap:20px;margin-top:18px}
@@ -675,6 +684,7 @@ function mountMindmap(st,index){
   n.depth=depth;n.branch=branch;
   var node=document.createElement('div');node.className='mind-node level-'+Math.min(depth,3)+' branch-'+(branch%4);
   node.setAttribute('data-mind-node',n.id);
+  if(depth&&!n.children.length&&!n.relation&&n.text.length>=18)node.classList.add('mind-node-prose');
   if(/待核对/.test(n.text))node.classList.add('mind-needs-check');
   var prose=document.createElement('span');prose.className='mind-node-text';prose.textContent=n.label||n.text;
   prose.tabIndex=0;prose.setAttribute('role','button');prose.setAttribute('aria-label',n.text+' · 查看必背素材');
@@ -728,7 +738,14 @@ function changeMindmap(select){
  if(state.last&&state.last.rid===st.item){state.last.map=st.index;save()}
 }
 function layoutMindmap(st){
- var cols=[223,173,244,244,244,244],gaps=[66,63,61],visible=[],padding=34;
+ var available=st.viewport.clientWidth;
+ st.layoutWidth=available;
+ var rootLimit=Math.round(Math.min(235,Math.max(96,available*.37)));
+ var branchLimit=Math.round(Math.min(260,Math.max(112,available*.40)));
+ var proseLimit=Math.round(Math.min(452,Math.max(145,available*.62)));
+ var gap=Math.round(Math.min(57,Math.max(28,available*.085)));
+ var padding=Math.round(Math.min(26,Math.max(14,available*.045)));
+ var visible=[];
  function gather(n){
   visible.push(n);n.el.hidden=false;
   if(!n.depth||st.open[n.id])n.children.forEach(gather)
@@ -738,10 +755,12 @@ function layoutMindmap(st){
  var used=Object.create(null);
  visible.forEach(function(n){
   used[n.id]=true;
-  n.width=cols[Math.min(n.depth,cols.length-1)];
-  n.el.style.width=n.width+'px';n.height=n.el.offsetHeight;
-  var x=padding;for(var i=0;i<n.depth;i++)x+=cols[Math.min(i,cols.length-1)]+gaps[Math.min(i,gaps.length-1)];
-  n.x=x;
+  n.el.style.maxWidth=(!n.depth?rootLimit:n.children.length?branchLimit:proseLimit)+'px';
+ });
+ visible.forEach(function(n){
+  n.width=n.el.offsetWidth;n.height=n.el.offsetHeight;
+  var parent=st.nodes[n.parent];
+  n.x=parent?parent.x+parent.width+gap:padding
  });
  function span(n){
   n.visibleChildren=n.children.filter(function(x){return used[x.id]});
@@ -754,7 +773,8 @@ function layoutMindmap(st){
   var total=kids.reduce(function(sum,c,i){return sum+c.space+(i?gap:0)},0);
   var y=top+(n.space-total)/2;
   kids.forEach(function(c){arrange(c,y);y+=c.space+gap});
-  n.y=kids.length?(kids[0].y+kids[0].height/2+kids[kids.length-1].y+kids[kids.length-1].height/2)/2-n.height/2:top+(n.space-n.height)/2;
+  var center=kids.length?(kids[0].y+kids[0].height/2+kids[kids.length-1].y+kids[kids.length-1].height/2)/2:top+n.space/2;
+  n.y=Math.max(top,Math.min(top+n.space-n.height,center-n.height/2));
  }
  span(root);arrange(root,0);
  var min=Infinity,max=-Infinity,width=0;
@@ -929,12 +949,13 @@ function setMindmapFull(st,on){
   st.full=true;activeMindmap=st;st.panel.classList.add('mindmap-fullscreen');document.body.classList.add('mindmap-lock');
   st.panel.setAttribute('role','dialog');st.panel.setAttribute('aria-modal','true');
   b.textContent='退出全屏';b.setAttribute('aria-expanded','true');
-  fitMindmap(st);b.focus({preventScroll:true});
+  layoutMindmap(st);fitMindmap(st);b.focus({preventScroll:true});
  }else{
   closeStudyMaterial(false);
   st.full=false;activeMindmap=null;document.body.classList.remove('mindmap-lock');st.panel.classList.remove('mindmap-fullscreen');
   st.panel.removeAttribute('role');st.panel.removeAttribute('aria-modal');b.textContent='全屏';b.setAttribute('aria-expanded','false');
   var v=st.previousView;
+  layoutMindmap(st);
   if(v.index!==st.index||v.fitted)fitMindmap(st,v.index!==st.index||v.fitted==='initial');
   else{st.x=v.x;st.y=v.y;st.scale=v.scale;st.fitted=false;transformMindmap(st)}
   if(st.panel.isConnected)b.focus({preventScroll:true})
@@ -977,7 +998,17 @@ function disposeMindmaps(){
 window.addEventListener('resize',function(){
  if(studyMaterial&&!narrowStudy.matches&&!studyMaterial.st.full)closeStudyMaterial(true);
  var panel=app.querySelector('.mindmap-panel'),st=panel&&mindmapStates.get(panel);
- if(st&&st.fitted)fitMindmap(st,st.fitted==='initial')
+ if(!st)return;
+ if(st.layoutWidth!==st.viewport.clientWidth){
+  var root=st.nodes[st.root],x=root.x+root.width/2,y=root.y+root.height/2;
+  layoutMindmap(st);
+  if(!st.fitted){
+   st.x+=(x-root.x-root.width/2)*st.scale;
+   st.y+=(y-root.y-root.height/2)*st.scale;
+   transformMindmap(st)
+  }
+ }
+ if(st.fitted)fitMindmap(st,st.fitted==='initial')
 });
 document.addEventListener('keydown',function(e){
  if(e.key==='Escape'){

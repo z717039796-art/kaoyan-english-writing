@@ -300,7 +300,8 @@ main{padding-bottom:48px}.mast{min-height:68px}.menu a{padding-top:18px;padding-
 .recall-grade-summary strong span{font-size:15px}
 .recall-grade-list{margin:10px 0 0;padding-inline-start:23px}
 .recall-grade-list li{padding:5px 0;border-top:1px solid var(--line);overflow-wrap:anywhere}
-.recall-grade-rate{display:inline-block;min-width:3.25em;color:var(--green);font-weight:700}
+.recall-grade-rate{display:inline-block;min-width:5em;color:#71501d;font-weight:700}
+.recall-grade-rate.is-earned{color:var(--green)}
 .lecture-section{margin:28px 0;padding-top:18px;border-top:1px solid #c7d3c6}
 .lecture-section > header{display:flex;align-items:baseline;flex-wrap:wrap;justify-content:space-between;gap:6px 16px;margin-bottom:12px}
 .lecture-section > header h2{margin:0;color:var(--green);font:750 clamp(23px,2.4vw,37px)/1.28 var(--title)}
@@ -1433,33 +1434,83 @@ function renderStudyText(c,r,studyArt,isRecall,diagram,map,lecture,current,recal
 function normalizePoliticsRecall(value){
  return String(value).toLowerCase().replace(/[^\u3400-\u9fff\uf900-\ufaff0-9a-z]/g,'')
 }
+// Each inner list contains equivalent ways of expressing one required part.
+var politicsRecallRubrics={
+ 'a2-1':[
+  ['物质决定意识',['物质决定意识','意识是物质的产物']],
+  ['意识对物质具有反作用',['意识对物质具有反作用','意识能动地反作用于物质','意识反作用于物质','指导实践改造客观世界']]
+ ],
+ 'a3-4':[
+  ['问题是矛盾的集中体现',['问题是矛盾的集中体现','问题体现了矛盾','发现了问题就等于抓住了事物的矛盾']],
+  ['普遍性：矛盾无处不在、无时不有',['矛盾无处不在','矛盾无时不有','矛盾存在于一切事物','矛盾贯穿事物发展的始终']],
+  ['特殊性：具体事物的矛盾各有特点',['具体矛盾各有特点','矛盾各有特点','矛盾以及矛盾的各个方面各有特点','矛盾及矛盾的各个方面各有特点','不同事物的矛盾各不相同']],
+  ['共性寓于个性之中',['共性寓于个性','普遍性寓于特殊性','共性存在于个性','没有离开个性的共性']],
+  ['共性和个性在一定条件下相互转化',['共性','普遍性'],['个性','特殊性'],['一定条件'],['相互转化','互相转化','彼此转化']],
+  ['方法论：具体问题具体分析',['具体问题具体分析','具体分析矛盾的特殊性','对不同矛盾采取不同的解决办法']]
+ ],
+ 'a9-1':[
+  ['政绩为人民而树',['政绩为人民而树','人民立场是党的根本政治立场','全心全意为人民服务']],
+  ['政绩要体现人民群众的实际获得',['实际获得','发展成果能否更多更公平惠及全体人民','发展成果更多更公平惠及全体人民']],
+  ['政绩由人民评判',['政绩由人民评判','群众的评价是检验政绩的重要尺度','让群众评价政绩']]
+ ],
+ 'a10-2':[
+  ['科技创新为产业创新提供技术支撑',['科技创新'],['产业创新'],['提供技术支撑','突破关键技术','形成新的技术成果']],
+  ['产业创新为科技创新提供应用场景和需求牵引',['产业创新'],['科技创新'],['应用场景','成果应用于生产'],['需求牵引','实际问题推动技术创新','产业需求']],
+  ['两类创新融合，把科技成果转化为新质生产力',['二者融合','科技创新和产业创新深度融合','两类创新融合','产学研协同'],['新质生产力','成果转化通道']]
+ ]
+};
+
+function politicsRecallPoints(item){
+ var numbered=/^(?:[①②③④⑤⑥⑦⑧⑨⑩]|第[一二三四五六七八九十]+(?:[，、]|步[：:]|段)|[（(][一二三四五六七八九十0-9]+[）)]|[一二三四五六七八九十0-9]+[、.．])\s*/;
+ var role=/^(?:观点|举措|措施|做法|接做法|主张)[：:]\s*/;
+ var paragraphs=answerParagraphs(String(item.answer).replace(/([。！？])(?=接做法：|党的建设：)/g,'$1\n'),item.id);
+ var units=[];
+ var hasNumber=paragraphs.some(function(line){return numbered.test(line.trim())});
+ paragraphs.forEach(function(paragraph){
+  var line=paragraph.trim(),startsPoint=numbered.test(line)||role.test(line);
+  if(!startsPoint&&units.length){
+   var last=units[units.length-1];
+   if(hasNumber||!/[。！？；;）)]$/.test(last)){units[units.length-1]=last+line;return}
+  }
+  units.push(line)
+ });
+ if(units.length===1&&!hasNumber)units=units[0].match(/[^。！？；;]+[。！？；;]?/g)||units;
+ return units.map(function(unit){
+  var point=unit.replace(numbered,'').replace(role,'').trim();
+  var lead=(point.match(/[^。！？；;]+/)||[''])[0].trim();
+  return {text:point,lead:lead}
+ }).filter(function(point){return normalizePoliticsRecall(point.lead).length>=4})
+}
 function scorePoliticsRecall(item,draft){
  var written=normalizePoliticsRecall(draft);
  if(!written)return null;
- var passages=String(item.answer).match(/[^。！？；;\n]+[。！？；;]?/g)||[];
- var total=0,matched=0;
- var rows=passages.map(function(passage){
-  var line=passage.trim(),sample=normalizePoliticsRecall(line.replace(/^(?:第[一二三四五六七八九十]+[，、]|[①②③④⑤⑥⑦⑧⑨⑩]|[（(][一二三四五六七八九十0-9]+[）)]|[一二三四五六七八九十0-9]+[、.．]|(?:观点|举措)[：:])\s*/,''));
-  if(!sample)return null;
-  var terms=new Set(),size=Math.min(3,sample.length);
-  for(var i=0;i+size<=sample.length;i++)terms.add(sample.slice(i,i+size));
-  var hits=0;
-  terms.forEach(function(term){if(written.indexOf(term)>=0)hits++});
-  total+=terms.size;matched+=hits;
-  return {text:line,percent:Math.floor(100*hits/terms.size)}
- }).filter(Boolean);
- return total?{score:Math.floor(100*matched/total),rows:rows}:null
+ var rubric=politicsRecallRubrics[item.id],titleOnly=written===normalizePoliticsRecall(item.title)&&written!==normalizePoliticsRecall(item.answer);
+ var rows=rubric?rubric.map(function(point){
+  return {text:point[0],matched:!titleOnly&&point.slice(1).every(function(variants){
+   return variants.some(function(variant){return written.indexOf(normalizePoliticsRecall(variant))>=0})
+  })}
+ }):politicsRecallPoints(item).map(function(point){
+  var key=normalizePoliticsRecall(point.lead),matched=written.indexOf(key)>=0;
+  if(!matched&&key.length>=7){
+   var terms=new Set(),hits=0;
+   for(var i=0;i+3<=key.length;i++)terms.add(key.slice(i,i+3));
+   terms.forEach(function(term){if(written.indexOf(term)>=0)hits++});
+   matched=hits>=Math.max(4,Math.ceil(terms.size*.65))
+  }
+  return {text:point.text,matched:!titleOnly&&matched}
+ });
+ return rows.length?{score:rows.filter(function(row){return row.matched}).length,rows:rows,rubric:Boolean(rubric)}:null
 }
 function renderPoliticsRecallGrade(result){
- var complete=result.rows.filter(function(row){return row.percent===100}).length;
  var rows=result.rows.map(function(row){
-  var preview=row.text.length>66?row.text.slice(0,65)+'…':row.text;
-  return '<li><span class="recall-grade-rate">'+row.percent+'%</span> '+esc(preview)+'</li>'
+  var preview=row.text.length>88?row.text.slice(0,87)+'…':row.text;
+  return '<li><span class="recall-grade-rate'+(row.matched?' is-earned':'')+'">'+(row.matched?'得 1 分':'待补 1 分')+'</span> '+esc(preview)+'</li>'
  }).join('');
+ var note=result.rubric?'按原理要点和关键词给分，系统可识别已配置的常见写法。':'优先沿参考答案的原分点拆题，按核心表述匹配。';
  return '<section class="box recall-grade" id="recall-grade" tabindex="-1" aria-labelledby="recall-grade-title">'+
-  '<h2 class="box-head" id="recall-grade-title">默写评分</h2><div class="box-body">'+
-  '<div class="recall-grade-summary"><strong>'+result.score+' <span>/ 100</span></strong><span>完整匹配 '+complete+' / '+result.rows.length+' 个片段</span></div>'+
-  '<p class="tiny">按参考原文的短语覆盖计算。补背时优先核对匹配率低的片段，同义改写可能漏判。</p>'+
+  '<h2 class="box-head" id="recall-grade-title">按点给分</h2><div class="box-body">'+
+  '<div class="recall-grade-summary"><strong>'+result.score+' <span>/ '+result.rows.length+' 分</span></strong><span>命中 '+result.score+' 个给分点</span></div>'+
+  '<p class="tiny">'+note+'每点 1 分，为练习估分。同义改写和材料分析请结合原文核对。</p>'+
   '<ol class="recall-grade-list">'+rows+'</ol></div></section>'
 }
 function showPoliticsRecallReview(visible,focusSelector){

@@ -290,6 +290,9 @@ main{padding-bottom:48px}.mast{min-height:68px}.menu a{padding-top:18px;padding-
 .study-comparison .mindmap-search{margin:0;padding:0 10px 7px}
 .study-comparison .mindmap-area{margin:0 8px}
 .study-comparison .mindmap-viewport{height:505px;border-radius:7px}
+.study-comparison.study-recall-map{grid-template-columns:minmax(0,1fr);margin:10px 0 16px}
+.study-comparison.study-recall-map .mindmap-viewport{height:clamp(275px,42vh,450px)}
+.study-comparison.study-recall-map .mindmap-fullscreen .mindmap-viewport{height:100%}
 .recall-grade[hidden]{display:none}
 .recall-grade:focus{outline:2px solid var(--green);outline-offset:2px}
 .recall-grade-summary{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 15px;color:var(--green)}
@@ -634,20 +637,21 @@ function studyFigure(info){
 }
 var mindmapStates=new WeakMap(),activeMindmap=null,studyViews=Object.create(null);
 
-function renderMindmap(r,maps){
+function renderMindmap(r,maps,recall,origin){
  var switcher=maps.length>1?'<div class="mindmap-switch"><label for="study-map">切换导图</label><select id="study-map" class="field">'+maps.map(function(m,i){
   return '<option value="'+i+'">'+(i+1)+' / '+maps.length+'　'+esc(m.title)+'</option>'
  }).join('')+'</select></div>':'';
  var related=r.relatedMaps?'<div class="mindmap-related"><h3>相关专题导图</h3><ul>'+r.relatedMaps.map(function(ref){
-  return '<li><a class="text-link" href="'+path(chapterById[ref.chapter],byItem(chapterById[ref.chapter],ref.item),'compare')+'">'+esc(ref.title)+' <small>第 '+ref.page+' 页</small></a></li>'
+  return '<li><a class="text-link" href="'+path(chapterById[ref.chapter],byItem(chapterById[ref.chapter],ref.item),recall?'recall':'compare',recall?origin:'')+'">'+esc(ref.title)+' <small>第 '+ref.page+' 页</small></a></li>'
  }).join('')+'</ul></div>':'';
  var tools='<div class="mindmap-tools">'+button('mind-expand','全部展开')+button('mind-collapse','全部收起')+
   button('mind-fit','适应画布')+button('mind-full','全屏','','aria-expanded="false"')+
   button('mind-search','搜索','','aria-controls="mindmap-search" aria-expanded="false"')+'</div>';
- return '<section class="map-panel mindmap-panel" data-item="'+esc(r.id)+'" aria-labelledby="mindmap-title">'+
-  '<div class="mindmap-top"><h2 id="mindmap-title">带背小图图</h2><div class="mindmap-material-tools">'+
+ var materialTools=recall?'':'<div class="mindmap-material-tools">'+
   button('mind-material','必背素材','','aria-controls="compare-material" aria-expanded="false"')+
-  button('mind-mask','遮住素材','material-mask','aria-controls="compare-original" aria-pressed="false"')+'</div>'+tools+'</div>'+switcher+
+  button('mind-mask','遮住素材','material-mask','aria-controls="compare-original" aria-pressed="false"')+'</div>';
+ return '<section class="map-panel mindmap-panel" data-item="'+esc(r.id)+'"'+(recall?' data-recall-map data-origin="'+esc(origin)+'"':'')+' aria-labelledby="mindmap-title">'+
+  '<div class="mindmap-top"><h2 id="mindmap-title">带背小图图</h2>'+materialTools+tools+'</div>'+switcher+
   '<div class="mindmap-search" id="mindmap-search" hidden><label for="mindmap-query">搜索节点</label><input class="field mind-search-input" type="search" id="mindmap-query" placeholder="输入资料原文"><p class="tiny mind-search-count" aria-hidden="true"></p></div>'+
   '<p class="sr-only mindmap-status" aria-live="polite"></p>'+
   '<div class="mindmap-area"><div class="mindmap-viewport" tabindex="0" aria-label="横向思维导图。方向键移动，加号和减号缩放。"><div class="mindmap-stage">'+
@@ -659,16 +663,17 @@ function initMindmaps(){
  var panel=app.querySelector('.mindmap-panel');if(!panel)return;
  var item=panel.getAttribute('data-item'),maps=material.maps[item];
  var paragraphs=Array.prototype.map.call(panel.parentNode.querySelectorAll('.compare-paragraph'),function(p){return p.textContent});
- var saved=studyViews[item]||(studyViews[item]={index:state.last&&state.last.rid===item?state.last.map||0:0,views:[],masked:false});
+ var recall=panel.hasAttribute('data-recall-map'),viewKey=recall?item+'/recall':item;
+ var saved=studyViews[viewKey]||(studyViews[viewKey]={index:state.last&&state.last.rid===item?state.last.map||0:0,views:[],masked:false});
  if(!Number.isInteger(saved.index)||saved.index<0||saved.index>=maps.length)saved.index=0;
- var st={panel:panel,item:item,maps:maps,views:saved.views,paragraphs:paragraphs,paragraphText:paragraphs.map(normalizedStudyText),
+ var st={panel:panel,item:item,maps:maps,recall:recall,viewKey:viewKey,views:saved.views,paragraphs:paragraphs,paragraphText:paragraphs.map(normalizedStudyText),
   viewport:panel.querySelector('.mindmap-viewport'),stage:panel.querySelector('.mindmap-stage'),
   lines:panel.querySelector('.mindmap-lines'),holder:panel.querySelector('.mindmap-nodes'),
   full:false,masked:false};
  mindmapStates.set(panel,st);
  attachMindmapEvents(st);
  mountMindmap(st,saved.index);
- if(saved.masked)showMaterialMask(st,true)
+ if(!st.recall&&saved.masked)showMaterialMask(st,true)
 }
 function mountMindmap(st,index){
  var m=st.maps[index],saved=st.views[index];if(!m)return;
@@ -703,7 +708,7 @@ function mountMindmap(st,index){
   if(depth&&!n.children.length&&!n.relation&&n.text.length>=18)node.classList.add('mind-node-prose');
   if(/待核对/.test(n.text))node.classList.add('mind-needs-check');
   var prose=document.createElement('span');prose.className='mind-node-text';prose.textContent=n.label||n.text;
-  prose.tabIndex=0;prose.setAttribute('role','button');prose.setAttribute('aria-label',n.text+' · 查看必背素材');
+  prose.tabIndex=0;prose.setAttribute('role','button');prose.setAttribute('aria-label',n.text+(st.recall?' · 高亮分支':' · 查看必背素材'));
   if(!depth&&n.sourceNumber){
    var sourceNumber=document.createElement('span');sourceNumber.className='mind-source-number';
    sourceNumber.textContent=n.sourceNumber;node.appendChild(sourceNumber)
@@ -711,7 +716,8 @@ function mountMindmap(st,index){
   node.appendChild(prose);
   if(n.relation){
    var cross=document.createElement('a');cross.className='mind-cross';cross.textContent=n.relation.label+' → 03';
-   cross.href='#learn/a2/'+n.relation.target;node.appendChild(cross)
+   cross.href=path(chapterById.a2,byItem(chapterById.a2,n.relation.target),st.recall?'recall':'',st.recall?st.panel.getAttribute('data-origin'):'');
+   node.appendChild(cross)
   }
   if(depth&&n.children.length){
    var toggle=document.createElement('button');toggle.type='button';toggle.className='mind-toggle';
@@ -722,7 +728,7 @@ function mountMindmap(st,index){
   n.children.sort(function(a,b){return a.order-b.order});
   n.children.forEach(function(child,i){place(child,depth+1,depth?branch:i)});
  }
- st.materialIndexes=m.nodes.map(function(n){return paragraphForNode(st,n)}).filter(function(value,i,all){return value>=0&&all.indexOf(value)===i});
+ if(!st.recall)st.materialIndexes=m.nodes.map(function(n){return paragraphForNode(st,n)}).filter(function(value,i,all){return value>=0&&all.indexOf(value)===i});
  place(root,0,0);
  if(!saved&&!narrowStudy.matches&&st.viewport.clientWidth>=595&&root.children.length<=5&&
   root.children.reduce(function(count,n){return count+n.children.length},0)<=8){
@@ -731,8 +737,10 @@ function mountMindmap(st,index){
  layoutMindmap(st);
  if(!saved||saved.fitted)fitMindmap(st,saved?saved.fitted==='initial':true);
  else{st.x=saved.x;st.y=saved.y;st.scale=saved.scale;st.fitted=false;transformMindmap(st)}
- var scroller=materialRegion(st).querySelector('.compare-material-scroll');
- scroller.scrollTop=saved?saved.materialScroll:0;highlightMaterial(st,false)
+ if(!st.recall){
+  var scroller=materialRegion(st).querySelector('.compare-material-scroll');
+  scroller.scrollTop=saved?saved.materialScroll:0;highlightMaterial(st,false)
+ }
 }
 function rememberMindmap(st){
  var wasFull=st.full&&st.previousView.index===st.index,view=wasFull?st.previousView:st;
@@ -741,10 +749,10 @@ function rememberMindmap(st){
   x:view.x,y:view.y,scale:view.scale,fitted:st.full&&!wasFull?'initial':view.fitted,
   query:st.panel.querySelector('.mind-search-input').value,
   status:st.panel.querySelector('.mindmap-status').textContent,searchCount:st.panel.querySelector('.mind-search-count').textContent,
-  materialScroll:materialRegion(st).querySelector('.compare-material-scroll').scrollTop
+  materialScroll:st.recall?0:materialRegion(st).querySelector('.compare-material-scroll').scrollTop
  };
- studyViews[st.item].index=st.index;
- studyViews[st.item].masked=st.masked
+ studyViews[st.viewKey].index=st.index;
+ studyViews[st.viewKey].masked=st.masked
 }
 function changeMindmap(select){
  var st=mindmapStates.get(select.closest('.mindmap-panel')),index=Number(select.value);
@@ -1306,7 +1314,9 @@ function highlightMaterial(st,scroll){
  }else if(fallback||scroll==='top'){scroller.scrollTop=0}
 }
 function selectMindmapNode(st,node,trigger){
- st.selected=node.id;st.materialNode=node.id;highlightMindmap(st);
+ st.selected=node.id;highlightMindmap(st);
+ if(st.recall)return;
+ st.materialNode=node.id;
  if((narrowStudy.matches||st.full)&&!st.masked)openStudyMaterial(st,trigger);
  else highlightMaterial(st,true)
 }
@@ -1376,7 +1386,7 @@ function learn(rt){
  var lectureAttrs=lecture?' data-lecture-chapter="'+c.id+'" data-lecture-current="'+r.id+'"':'';
  return '<div class="workspace study-workspace'+(lecture?' lecture-view':'')+'">'+directory+'<article class="paper'+(isCompare?' study-compare':'')+'"'+lectureAttrs+'>'+backLink(rt)+pageHead(names[c.subject]+' / '+c.group,lecture?c.title:diagram?'矛盾的普遍性和特殊性':r.title,'')+
   (invalid?'<p class="callout">原链接的章节或考点已失效，已转到可用内容。</p>':'')+modeNav+
-  (lecture?renderLecture(c,origin,r):isCompare?renderStudyCompare(c,r,maps):renderStudyText(c,r,studyArt,isRecall,diagram,map))+
+  (lecture?renderLecture(c,origin,r):isCompare?renderStudyCompare(c,r,maps):renderStudyText(c,r,studyArt,isRecall,diagram,map,false,true,isRecall?maps:null,origin))+
   '<div class="actions reader-actions">'+(isRecall?'':button('learned',state.learned[c.id]?'✓ 本章已学完':'标记本章学完','', 'data-id="'+c.id+'" aria-pressed="'+Boolean(state.learned[c.id])+'"'))+prevNext+'</div></article></div>'
 }
 function studyAdjacentNav(c,r,mode,origin){
@@ -1403,7 +1413,7 @@ function renderLecture(c,origin,current){
    renderStudyText(c,item,art,false,item.title.indexOf('矛盾的普遍性')===0,item.map,true,item===current)+'</section>'
  }).join('')+'</div>'
 }
-function renderStudyText(c,r,studyArt,isRecall,diagram,map,lecture,current){
+function renderStudyText(c,r,studyArt,isRecall,diagram,map,lecture,current,recallMaps,origin){
  var hints=[];
  if(map)hints=map.points;
  else if(r.hint)hints=r.hint.split(/[↓→]/).filter(Boolean).map(function(v,i){return ['线索 '+(i+1),v]});
@@ -1415,7 +1425,7 @@ function renderStudyText(c,r,studyArt,isRecall,diagram,map,lecture,current){
   button('recall-reveal',ui.reveal?'收起答案':'展开核对','','aria-controls="source-answer" aria-expanded="'+ui.reveal+'"')+
   button('recall-mark',state.recall[r.id]?'✓ 已背会（点按取消）':'标记背会','','aria-pressed="'+Boolean(state.recall[r.id])+'"')+ '<span class="tiny" id="recall-status" role="status"></span>'+'</div>':'';
  if(isRecall&&ui.reveal)materialView='<div class="compare">'+box('我的默写','<div class="reading" id="my-recall">'+esc((state.drafts[r.id]||'').trim()||'尚未填写默写。')+'</div>')+materialView+'</div>';
- return (r.question&&r.question!==r.title?'<p class="item-question">'+esc(r.question)+'</p>':'')+pairing+
+ return (r.question&&r.question!==r.title?'<p class="item-question">'+esc(r.question)+'</p>':'')+(recallMaps&&recallMaps.length?'<div class="study-comparison study-recall-map">'+renderMindmap(r,recallMaps,true,origin)+'</div>':pairing)+
   (!isRecall&&diagram?'<div class="callout key-point"><span aria-hidden="true">★</span><p>共性寓于个性之中；共性与个性在一定条件下相互转化。</p></div>':'')+control+(isRecall&&ui.reveal&&ui.recallGrade?renderPoliticsRecallGrade(ui.recallGrade):'')+materialView
 
 }

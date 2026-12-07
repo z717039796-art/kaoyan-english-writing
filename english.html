@@ -1986,50 +1986,80 @@ function applyDictationFilter() {
   document.getElementById('dictTotal').textContent = dictationFiltered.length;
 }
 
-// Record token offsets to preserve the input's punctuation, casing, and line breaks in review.
-function dictEnglishTokens(text) {
-  const pattern = /[^\s\/\-_,.;:!?()\[\]{}]+/g;
-  const tokens = [];
+// Keep offsets in the original answers for the review highlights.
+function dictationTokens(text, isEnglish, preserveSlots) {
+  const pattern=isEnglish
+    ? /【[^】]*】|[^\s\/\-_,.;:!?()\[\]{}【】]+/g
+    : /【[^】]*】|\S/g;
+  const tokens=[];
   let match;
-  while ((match = pattern.exec(text)) !== null) {
-    const key = match[0].replace(/[^a-zA-Z]/g, '').toLowerCase();
-    if (key) tokens.push({ key, start: match.index, end: match.index + match[0].length });
+  while((match=pattern.exec(text))!==null){
+    const value=match[0],slot=value[0]==='【'&&value.endsWith('】');
+    if(slot){
+      if(preserveSlots)tokens.push({slot:true});
+      continue;
+    }
+    const key=isEnglish?value.replace(/[^a-zA-Z]/g,'').toLowerCase():value;
+    if(key)tokens.push({key,start:match.index,end:match.index+value.length});
   }
   return tokens;
 }
 
-function gradeQuestion(item, userInput) {
-  const isEnglish = dictationMode === 'zh2en';
-  const reference = isEnglish ? item.en : item.zh;
-  if (!userInput) return { reference, percent:null, isEnglish, userDiff:[], referenceDiff:[] };
-  if (!isEnglish) {
-    return { reference, percent:Math.round(calcTextSimilarity(userInput, reference) * 100), isEnglish, userDiff:[], referenceDiff:[] };
-  }
-
-  // Keep the existing longest-common-subsequence score, and trace both answers.
-  const user = dictEnglishTokens(userInput), expected = dictEnglishTokens(reference);
-  const rows = user.length, cols = expected.length;
-  const dp = Array.from({length:rows+1}, () => new Uint32Array(cols+1));
-  for (let i = 1; i <= rows; i++) {
-    for (let j = 1; j <= cols; j++) {
-      dp[i][j] = user[i-1].key === expected[j-1].key
-        ? dp[i-1][j-1] + 1 : Math.max(dp[i-1][j], dp[i][j-1]);
+function matchDictationTokens(user, expected) {
+  const rows=user.length,cols=expected.length;
+  const dp=Array.from({length:rows+1},()=>new Uint32Array(cols+1));
+  for(let i=1;i<=rows;i++){
+    for(let j=1;j<=cols;j++){
+      const item=expected[j-1];
+      if(item.slot)dp[i][j]=Math.max(dp[i][j-1],dp[i-1][j]);
+      else if(user[i-1].key===item.key)dp[i][j]=dp[i-1][j-1]+1;
+      else dp[i][j]=Math.max(dp[i-1][j],dp[i][j-1]);
     }
   }
-  const userMatch = new Set(), referenceMatch = new Set();
-  let i = rows, j = cols;
-  while (i > 0 && j > 0) {
-    if (user[i-1].key === expected[j-1].key) { userMatch.add(--i); referenceMatch.add(--j); }
-    else if (dp[i-1][j] >= dp[i][j-1]) i--;
+
+  const userMatch=new Set(),referenceMatch=new Set();
+  let i=rows,j=cols;
+  while(i>0&&j>0){
+    const item=expected[j-1];
+    if(item.slot){
+      // A slot accepts any amount of text, including an empty answer.
+      if(dp[i-1][j]===dp[i][j])userMatch.add(--i);
+      else j--;
+    }else if(user[i-1].key===item.key){
+      userMatch.add(--i);
+      referenceMatch.add(--j);
+    }else if(dp[i-1][j]>=dp[i][j-1])i--;
     else j--;
   }
-  const matched = dp[rows][cols];
   return {
-    reference, isEnglish, matched, total:cols,
-    percent:cols ? Math.round(matched / cols * 100) : null,
-    userDiff:user.filter((_, index) => !userMatch.has(index)),
-    referenceDiff:expected.filter((_, index) => !referenceMatch.has(index))
+    matched:dp[rows][cols],
+    userDiff:user.filter((_,index)=>!userMatch.has(index)),
+    referenceDiff:expected.filter((item,index)=>!item.slot&&!referenceMatch.has(index))
   };
+}
+
+function gradeQuestion(item, userInput) {
+  const isEnglish=dictationMode==='zh2en';
+  const reference=isEnglish?item.en:item.zh;
+  const hasSlots=/【[^】]*】/.test(reference);
+  const result={reference,isEnglish,hasSlots,percent:null,userDiff:[],referenceDiff:[]};
+  if(!userInput)return result;
+  if(!isEnglish&&!hasSlots){
+    result.percent=Math.round(calcTextSimilarity(userInput,reference)*100);
+    return result;
+  }
+
+  const user=dictationTokens(userInput,isEnglish,false),expected=dictationTokens(reference,isEnglish,true);
+  const total=expected.filter(item=>!item.slot).length;
+  const scores=matchDictationTokens(user,expected);
+  result.matched=scores.matched;
+  result.total=total;
+  result.percent=total?Math.round(scores.matched/total*100):null;
+  if(isEnglish){
+    result.userDiff=scores.userDiff;
+    result.referenceDiff=scores.referenceDiff;
+  }
+  return result;
 }
 
 // Never interpret a pasted answer as HTML. Construct the highlights as DOM nodes.
@@ -2187,7 +2217,9 @@ function submitDictAnswer(idx) {
   renderDictReviewAnswer(referenceEl, graded.reference, graded.referenceDiff, 'dict-word-omitted');
 
   result.querySelector('.dict-score-value').textContent = !hasAnswer ? '未作答' : graded.percent === null ? '—' : `${graded.percent}%`;
-  result.querySelector('.dict-score-caption').textContent = !hasAnswer ? '' : graded.isEnglish ? '参考词命中率' : '文字相似度';
+  result.querySelector('.dict-score-caption').textContent = !hasAnswer ? '' : graded.hasSlots
+    ? (graded.isEnglish ? '固定词命中率' : '固定文字命中率')
+    : (graded.isEnglish ? '参考词命中率' : '文字相似度');
   result.querySelector('.dict-review-stats').hidden = !showWordStats;
   if (showWordStats) {
     result.querySelector('.dict-matched').textContent = `匹配 ${graded.matched} / ${graded.total} 词`;
@@ -2196,7 +2228,9 @@ function submitDictAnswer(idx) {
   }
   result.querySelector('.dict-review-note').textContent = !hasAnswer
     ? '可以先对照参考答案，再返回默写。'
-    : graded.isEnglish
+    : graded.hasSlots
+      ? '【】内是自选槽位，可留空或填自己的短语。评分只核对模板里的固定内容。'
+      : graded.isEnglish
       ? '按参考答案的词序匹配，不计大小写、标点和数字；未匹配的词不一定是拼写错误。'
       : '相似度只比较文字，不判断译文意思；同义表达请结合参考答案自行核对。';
   const dirty = result.querySelector('.dict-review-dirty');

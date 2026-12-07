@@ -408,6 +408,26 @@ td:first-child { font-family:Georgia,var(--serif); }
   .recall-sidebar h2 { font-size:16px; }
   .recall-slots { display:none; }
 }
+.slot-examples{background:var(--wash);border:1px solid var(--line);border-radius:9px;padding:9px 11px;margin-top:10px}
+.slot-example+.slot-example{border-top:1px solid var(--line);margin-top:7px;padding-top:7px}
+.slot-topic{margin:0 0 3px;color:var(--accent);font-size:14px;font-weight:750}
+.slot-topic>span{display:block;font-size:12px;font-weight:550}
+.slot-examples-note{margin:3px 0 6px;color:var(--muted);font-size:12px;line-height:1.45}
+.slot-examples dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:3px 7px;margin:0;align-items:baseline}
+.slot-examples dt{color:var(--accent);white-space:nowrap;font-size:12px;font-weight:750}
+.slot-examples dd{margin:0;color:var(--ink);font:600 14px/1.4 Georgia,var(--serif);overflow-wrap:anywhere}
+.slot-cn{display:block;color:var(--muted);font:400 11px/1.3 var(--sans)}
+.eng-hide-chinese .slot-cn{display:none}
+.slot-example-details{margin:0 0 9px}
+.slot-example-details summary{color:var(--accent);font-weight:650;font-size:13px;cursor:pointer;padding:5px 0}
+@media(min-width:1140px){
+ .recall-sidebar.has-scrollable-slots{max-height:calc(100vh - var(--header-height) - 35px);overflow-y:auto;scrollbar-gutter:stable;scrollbar-color:var(--rule) var(--sheet)}
+ .recall-sidebar.has-scrollable-slots:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+}
+@media(max-width:840px){
+ .recall-slots.has-slot-examples{display:block;margin-top:8px;padding-top:7px}
+ .recall-slots.has-slot-examples ul{display:none}
+}
 </style>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2040%2040%22%3E%3Crect%20width%3D%2240%22%20height%3D%2240%22%20rx%3D%2210%22%20fill%3D%22%232458b9%22%2F%3E%3Cpath%20fill%3D%22%23fff%22%20d%3D%22M13%2010h15v4H18v4h8v4h-8v4h10v4H13z%22%2F%3E%3C%2Fsvg%3E">
 </head>
@@ -511,6 +531,28 @@ td:first-child { font-family:Georgia,var(--serif); }
 <h2 class="sub-title" id="d2">第二段　解释原因</h2>
 <div class="card template big-essay-template" data-big-essay="dynamic" data-progress-id="big_essay_dynamic_2_1"><span class="en" lang="en"><span class="blank">【人群】</span>’s demand for <span class="blank">【题目相关词】</span> is by no means a recent phenomenon; it has become increasingly evident today because the conditions necessary for satisfying that demand are now more fully in place.</span><div class="zh"><span class="blank">【人群】</span>对<span class="blank">【题目相关词】</span>的需求并非最近才有；由于满足该需求的条件更加成熟，这种需求如今越来越明显。</div></div>
 <div class="card template big-essay-template" data-big-essay="dynamic" data-progress-id="big_essay_dynamic_2_2"><span class="en" lang="en">Firstly, the development of <span class="blank">【槽 A】</span> has laid a solid material foundation for <span class="blank">【槽 B】</span> to become integrated into everyday life and gain widespread popularity.</span><div class="zh">首先，<span class="blank">【槽 A】</span>的发展为<span class="blank">【槽 B】</span>融入日常生活并广泛普及奠定了坚实的物质基础。</div></div>
+<div class="slot-examples" hidden>
+<section class="slot-example">
+<h4 class="slot-topic">槽 A <span>填在 <span lang="en">the development of</span> 后</span></h4>
+<p class="slot-examples-note">写推动变化的行业、技术或设施。</p>
+<dl>
+<dt>行业</dt><dd><span lang="en">the service sector</span><span class="slot-cn">服务业</span></dd>
+<dt>技术</dt><dd><span lang="en">digital technology</span><span class="slot-cn">数字技术</span></dd>
+<dt>交通</dt><dd><span lang="en">public transport networks</span><span class="slot-cn">公共交通网络</span></dd>
+<dt>设施</dt><dd><span lang="en">community facilities</span><span class="slot-cn">社区设施</span></dd>
+</dl>
+</section>
+<section class="slot-example">
+<h4 class="slot-topic">槽 B <span>填在 <span lang="en">for</span> 后</span></h4>
+<p class="slot-examples-note">写图里变得更普及的活动、服务或产品。</p>
+<dl>
+<dt>活动</dt><dd><span lang="en">outdoor activities</span><span class="slot-cn">户外活动</span></dd>
+<dt>服务</dt><dd><span lang="en">online services</span><span class="slot-cn">线上服务</span></dd>
+<dt>产品</dt><dd><span lang="en">domestic brands</span><span class="slot-cn">国产品牌</span></dd>
+<dt>方式</dt><dd><span lang="en">public transport</span><span class="slot-cn">公共交通</span></dd>
+</dl>
+</section>
+</div>
 <div class="card template big-essay-template" data-big-essay="dynamic" data-progress-id="big_essay_dynamic_2_3"><span class="en" lang="en">Secondly, as <span class="blank">【具体变化】</span>, <span class="blank">【人群】</span> become more <span class="blank">【意识词】</span>, and their attitudes evolve accordingly, making them more receptive to <span class="blank">【槽 B】</span>.</span><div class="zh">其次，随着<span class="blank">【具体变化】</span>，<span class="blank">【人群】</span>变得更加<span class="blank">【意识词】</span>，态度也随之变化，因此更愿意接受<span class="blank">【槽 B】</span>。</div></div>
 <div class="card template big-essay-template" data-big-essay="dynamic" data-progress-id="big_essay_dynamic_2_4"><span class="en" lang="en">As a result, it is now common to see <span class="blank">【人】</span> <span class="blank">【动作-ing】</span> <span class="blank">【地点】</span>.</span><div class="zh">因此，如今常能看到<span class="blank">【人】</span>在<span class="blank">【地点】</span><span class="blank">【做某事】</span>。</div></div>
 <h4 class="mini-title" id="d2-option-1">第二个原因  常用简写</h4>
@@ -755,6 +797,7 @@ td:first-child { font-family:Georgia,var(--serif); }
 <h2 class="sub-title" id="s2">第二段　解释原因</h2>
 <div class="card template big-essay-template" data-big-essay="static" data-progress-id="big_essay_static_2_1"><span class="en" lang="en"><span class="blank">【人群】</span>’s demand for <span class="blank">【题目相关词】</span> is by no means a recent phenomenon; it occupies a notable position in <span class="blank">【生活领域】</span> because the conditions necessary for satisfying that demand are now more fully in place.</span><div class="zh"><span class="blank">【人群】</span>对<span class="blank">【题目相关词】</span>的需求并非最近才有；由于满足该需求的条件更加成熟，这种需求在<span class="blank">【生活领域】</span>占有一定地位。</div></div>
 <div class="card template big-essay-template" data-big-essay="static" data-progress-id="big_essay_static_2_2"><span class="en" lang="en">Firstly, the development of <span class="blank">【槽 A】</span> has laid a solid material foundation for <span class="blank">【槽 B】</span> to become integrated into everyday life and enjoy great popularity.</span><div class="zh">首先，<span class="blank">【槽 A】</span>的发展为<span class="blank">【槽 B】</span>融入日常生活并广受欢迎奠定了坚实的物质基础。</div></div>
+
 <div class="card template big-essay-template" data-big-essay="static" data-progress-id="big_essay_static_2_3"><span class="en" lang="en">Secondly, as <span class="blank">【具体变化】</span>, <span class="blank">【人群】</span> become more <span class="blank">【意识词】</span>, and their attitudes evolve accordingly, making them more receptive to <span class="blank">【槽 B】</span>.</span><div class="zh">其次，随着<span class="blank">【具体变化】</span>，<span class="blank">【人群】</span>变得更加<span class="blank">【意识词】</span>，态度也随之变化，因此更愿意接受<span class="blank">【槽 B】</span>。</div></div>
 <div class="card template big-essay-template" data-big-essay="static" data-progress-id="big_essay_static_2_4"><span class="en" lang="en">As a result, it is now common to see <span class="blank">【人】</span> <span class="blank">【动作-ing】</span> <span class="blank">【地点】</span>.</span><div class="zh">因此，如今常能看到<span class="blank">【人】</span>在<span class="blank">【地点】</span><span class="blank">【做某事】</span>。</div></div>
 <h4 class="mini-title" id="s2-option-1">第二个原因  常用简写</h4>
@@ -2208,6 +2251,8 @@ function ensureDictationInit() {
     'short-writing': '#short-template-4'
   };
 
+  const slotCatalog=document.querySelector('#page-dynamic .slot-examples');
+  slotCatalog.remove();
   Object.keys(readers).forEach(function(pageId){
     const layout = document.querySelector('#page-' + pageId + ' .content-layout');
     const main = layout.querySelector('.content-main');
@@ -2222,6 +2267,22 @@ function ensureDictationInit() {
     layout.classList.add('eng-recall-layout');
     layout.appendChild(panel);
     const list = panel.querySelector('ul');
+    const examples=pageId==='short-writing'?null:slotCatalog.cloneNode(true);
+    if(examples){
+      const section=panel.querySelector('.recall-slots');
+      const details=document.createElement('details');
+      const summary=document.createElement('summary');
+      details.className='slot-example-details';
+      details.open=window.matchMedia('(min-width: 841px)').matches;
+      summary.textContent='槽 A、槽 B 填词示例';
+      details.appendChild(summary);
+      details.appendChild(examples);
+      examples.hidden=false;
+      section.classList.add('has-slot-examples');
+      panel.classList.add('has-scrollable-slots');
+      panel.tabIndex=0;
+      section.insertBefore(details,list);
+    }
     const table = panel.querySelector('.recall-slot-link');
     table.href = readers[pageId];
     table.addEventListener('click', function(event){
@@ -2254,7 +2315,7 @@ function ensureDictationInit() {
         const labels = english.textContent.match(/【[^】]{1,24}】/g) || [];
         blanks.concat(labels).forEach(function(entry){
           const word = entry.replace(/[【】]/g, '').trim();
-          if (word && slots.indexOf(word) < 0) slots.push(word);
+          if (word && (!examples || !/^槽\s*[AB]$/.test(word)) && slots.indexOf(word) < 0) slots.push(word);
         });
         if (slots.length >= 3) break;
       }

@@ -1481,13 +1481,31 @@ function politicsRecallPoints(item){
   return {text:point,lead:lead}
  }).filter(function(point){return normalizePoliticsRecall(point.lead).length>=4})
 }
+// Only the transfer predicate on this rubric needs a polarity check.
+function matchesPoliticsTransfer(draft,variant){
+ var clauses=String(draft).split(/[，,。！？!?；;：:\r\n]+/),key=normalizePoliticsRecall(variant);
+ var negative=/(?:并非|不是|不能够?|不可以|不可能|不会|无法|未能|不得|不必然|不一定|不可|没有|不存在|不)(?:在一定条件下|一定条件下)?(?:实现|发生|进行|会|能|够|再|直接)*$/;
+ return clauses.some(function(clause){
+  var text=normalizePoliticsRecall(clause),index=text.indexOf(key);
+  while(index>=0){
+   var prefix=text.slice(0,index),suffix=text.slice(index+key.length),neg=negative.exec(prefix);
+   var doubleNegative=neg&&/(?:并非|不是|并不是|并不意味着)$/.test(prefix.slice(0,neg.index));
+   if((!neg||doubleNegative)&&!/^(?:是不可能的|是不可行的|是不成立的)/.test(suffix))return true;
+   index=text.indexOf(key,index+key.length)
+  }
+  return false
+ })
+}
 function scorePoliticsRecall(item,draft){
  var written=normalizePoliticsRecall(draft);
  if(!written)return null;
  var rubric=politicsRecallRubrics[item.id],titleOnly=written===normalizePoliticsRecall(item.title)&&written!==normalizePoliticsRecall(item.answer);
  var rows=rubric?rubric.map(function(point){
   return {text:point[0],matched:!titleOnly&&point.slice(1).every(function(variants){
-   return variants.some(function(variant){return written.indexOf(normalizePoliticsRecall(variant))>=0})
+   return variants.some(function(variant){
+    if(item.id==='a3-4'&&/^(?:相互|互相|彼此)转化$/.test(variant))return matchesPoliticsTransfer(draft,variant);
+    return written.indexOf(normalizePoliticsRecall(variant))>=0
+   })
   })}
  }):politicsRecallPoints(item).map(function(point){
   var key=normalizePoliticsRecall(point.lead),matched=written.indexOf(key)>=0;

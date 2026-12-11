@@ -3466,6 +3466,44 @@ body::before { display:none; }
 .art-supplement{display:grid;grid-template-columns:clamp(190px,23%,270px) minmax(0,1fr);gap:clamp(16px,2.5vw,30px);align-items:start}
 .art-supplement-main{min-width:0}
 .art-supplement-main h1{margin:0 0 14px;color:var(--paper-ink);font:700 clamp(23px,3.1vw,41px)/1.2 var(--study-serif)}
+
+.content[data-view="sprint"]{max-width:1100px;width:100%;padding:22px clamp(12px,4vw,50px) 52px}
+.sprint-page{min-width:0;color:var(--paper-ink)}
+.sprint-header h1{margin:0;font:700 clamp(29px,5vw,45px)/1.14 var(--study-serif)}
+.sprint-header p,.sprint-plan p{margin:7px 0 0;color:var(--paper-muted);line-height:1.6}
+.sprint-dates{display:flex;flex-wrap:wrap;gap:6px;margin:17px 0 12px}
+.sprint-dates button,.sprint-card-actions button,.sprint-filter select{
+  padding:7px 10px;min-height:40px;border:1px solid var(--paper-line);border-radius:8px;color:var(--paper-blue);background:var(--paper-solid);font:inherit
+}
+.sprint-page button,.sprint-page summary{cursor:pointer}
+.sprint-dates button[aria-pressed=true],.sprint-card-actions button[aria-pressed=true]{background:var(--paper-wash);border-color:var(--paper-blue);font-weight:700}
+.sprint-plan{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:start;gap:5px 12px;padding:13px 16px;border:1px solid var(--paper-line);border-radius:12px;background:var(--paper-card)}
+.sprint-plan h2{margin:0;font:700 clamp(19px,3vw,26px)/1.3 var(--study-serif)}
+.sprint-plan .sprint-count{color:var(--paper-blue);font-weight:700;white-space:nowrap}
+.sprint-filter{display:flex;align-items:center;gap:9px;margin:14px 0;color:var(--paper-muted)}
+.sprint-filter select{min-width:0;max-width:100%}
+.sprint-group h3{display:flex;justify-content:space-between;align-items:center;gap:7px;margin:23px 0 8px;padding-bottom:6px;border-bottom:1px solid var(--paper-line);font-size:1.13rem}
+.sprint-group h3 span{white-space:nowrap;color:var(--paper-muted);font-size:.85rem;font-weight:400}
+.sprint-section-title{margin:12px 0 6px;color:var(--paper-muted);font-size:.9rem}
+.sprint-card{margin:8px 0;border:1px solid var(--paper-line);border-radius:10px;background:var(--paper-card)}
+.sprint-card-head{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:7px 12px;padding:11px 13px}
+.sprint-card-head h4{margin:0;font-size:1.06rem;overflow-wrap:anywhere}
+.sprint-card-head small{display:block;margin-bottom:4px;color:var(--paper-muted)}
+.sprint-card-actions{display:flex;flex-wrap:wrap;gap:6px}
+.sprint-card-actions button{min-height:36px;font-size:.87rem}
+.sprint-card summary,.sprint-makeup>summary{padding:8px 13px;color:var(--paper-blue);font-weight:700}
+.sprint-card details{border-top:1px solid var(--paper-line)}
+.sprint-answer{padding:6px 13px 12px;overflow-wrap:anywhere}
+.sprint-answer .hc-para{white-space:pre-wrap}
+.sprint-makeup{margin:12px 0;padding:4px 10px;border:1px solid var(--paper-line);border-radius:10px}
+.sprint-makeup p{margin:8px 12px 12px;color:var(--paper-muted)}
+@media(max-width:480px){
+  .sprint-dates{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+  .sprint-dates button{font-size:.87rem;padding-inline:4px}
+  .sprint-card-head{align-items:flex-start;flex-direction:column}
+  .sprint-card-actions button{min-height:40px}
+}
+
 .art-supplement-toc li+li{margin-top:3px}
 .art-supplement-group > summary{padding:6px 7px;color:var(--paper-blue);cursor:pointer;font-weight:700}
 .art-supplement-toc a.handout-toc-link{text-decoration:none}
@@ -3590,6 +3628,7 @@ html.supp-source-lock,body.supp-source-lock{overflow:hidden;overscroll-behavior:
       <div class="brand-name">艺术学概论</div></a><div class="tabs" id="navTabs" aria-label="艺术学概论导航">
       <button type="button" class="tab active" data-page="home" onclick="navigate('home')">首页</button>
       <button type="button" class="tab" data-page="chapter" onclick="navigate('chapter')">章节</button>
+      <button type="button" class="tab" data-page="sprint" onclick="navigate('sprint')">考前冲刺</button>
       <button type="button" class="tab" data-page="supplement" onclick="navigate('supplement')">336 补充</button>
       <button type="button" class="tab" data-page="favorites" aria-label="收藏与待复习" onclick="navigate('favorites')">收藏/待复习</button>
       <button type="button" class="tab" data-page="random" onclick="navigate('random')">随机练习</button>
@@ -6977,6 +7016,177 @@ function renderProgress() {
   return html;
 }
 
+const artSprintPlan = [
+  {day:12, title:'初背 · 功能与创作', task:'说清四种审美功能、创作心理机制、一度与二度创作。', groups:[[1,1,10],[2,1,19]]},
+  {day:13, title:'初背 · 创作过程与作品', task:'用动因、构思、物化串起创作过程，辨清题材与主题、典型与意境。开背前抽回昨天最卡的 6 张。', groups:[[2,20,26],[3,1,28]]},
+  {day:14, title:'初背 · 接受与风格', task:'串起鉴赏过程，说清接受主体的主观条件和再创造性。开背前抽回昨天最卡的 6 张。', groups:[[4,1,26],[7,1,5]]},
+  {day:15, title:'初背 · 流派、思潮与批评', task:'背完风格特点、意义和类别，再过流派、思潮与艺术批评。开背前抽回昨天最卡的 6 张。', groups:[[7,6,20],[8,1,10]]},
+  {day:16, title:'闭卷复背 · 第二、三、四章', task:'每张先口述 30–60 秒，再展开核对。挑一道最卡的简答，写出完整提纲。', groups:[[1,1,10],[2,1,26],[3,1,28]]},
+  {day:17, title:'闭卷复背 · 第五、八、九章', task:'每张先口述 30–60 秒，再展开核对。挑一道最卡的简答，写出完整提纲。', groups:[[4,1,26],[7,1,20],[8,1,10]]},
+  {day:18, title:'全量快过＋易错补背', task:'上午过第二、三、四章，下午过第五、八、九章。每张 20–35 秒。晚上补背最多 12 张易错卡。', all:true},
+  {day:19, title:'考前热身', task:'考前口述 6 张，约 15 分钟。先复背标记过的易错卡。', review:6},
+  {day:'all', title:'全部讲义', all:true}
+];
+
+const artSprintStorageKey='art_sprint_2026_12';
+let artSprintSelected=null;
+let artSprintChapter='all';
+let artSprintCatalog=null;
+let artSprintProgress={done:{},weak:{}};
+try{
+  const saved=JSON.parse(localStorage.getItem(artSprintStorageKey)||'null');
+  if(saved&&saved.done&&saved.weak)artSprintProgress=saved;
+}catch(error){}
+
+function getArtSprintCatalog(){
+  if(artSprintCatalog)return artSprintCatalog;
+  artSprintCatalog=handoutData.slice().sort((a,b)=>a.chapterIdx-b.chapterIdx).map(chapter=>{
+    const cards=[];
+    function collect(nodes,section){
+      for(const node of nodes){
+        const heading=section||node.title;
+        if(node.paras.length){
+          const index=cards.length+1;
+          cards.push({key:chapter.chapterIdx+'-'+index,index,title:node.title,paras:node.paras,section:heading,chapter:chapter.chapter});
+        }
+        collect(node.children,heading);
+      }
+    }
+    collect(chapter.nodes,'');
+    return {index:chapter.chapterIdx,title:chapter.chapter,cards};
+  });
+  return artSprintCatalog;
+}
+
+function getArtSprintDefaultDate(){
+  const parts=new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Hong_Kong',year:'numeric',month:'numeric',day:'numeric'}).formatToParts(new Date());
+  const date=Object.fromEntries(parts.map(part=>[part.type,Number(part.value)]));
+  if(date.year===2026&&date.month===12&&date.day>=12&&date.day<=19)return date.day;
+  return date.year<2026||(date.year===2026&&date.month===12&&date.day<12)||(date.year===2026&&date.month<12)?12:'all';
+}
+
+function getArtSprintReview(limit, fallback){
+  const cards=getArtSprintCatalog().flatMap(chapter=>chapter.cards);
+  const marked=cards.filter(card=>artSprintProgress.weak[card.key]).sort((a,b)=>artSprintProgress.weak[b.key]-artSprintProgress.weak[a.key]);
+  if(fallback){
+    const focus=[
+      '考点三：心理机制★','题材与主题的区别与联系','典型和意境的区别与联系',
+      '（二）艺术鉴赏过程的整体性','2、艺术思潮与艺术风格、艺术流派之间的关系','艺术批评的性质'
+    ];
+    for(const title of focus){
+      const card=cards.find(item=>item.title===title);
+      if(card&&!marked.includes(card))marked.push(card);
+    }
+  }
+  return marked.slice(0,limit);
+}
+
+function renderArtSprintCard(card,session,showChapter){
+  const done=Boolean(artSprintProgress.done[session]&&artSprintProgress.done[session][card.key]);
+  const weak=Boolean(artSprintProgress.weak[card.key]);
+  return `<article class="sprint-card" data-sprint-card="${card.key}" data-sprint-session="${session}">
+    <div class="sprint-card-head">
+      <div>${showChapter?`<small>${escapeStudyText(card.chapter)}</small>`:''}<h4>${escapeStudyText(card.title)}</h4></div>
+      <div class="sprint-card-actions">
+        <button type="button" data-sprint-mark="done" aria-pressed="${done}">${done?'已背过':'标记背过'}</button>
+        <button type="button" data-sprint-mark="weak" aria-pressed="${weak}">${weak?'已标易错':'标记易错'}</button>
+      </div>
+    </div>
+    <details><summary>查看讲义原文</summary><div class="sprint-answer">${card.paras.map(paragraph=>`<div class="hc-para">${paragraph}</div>`).join('')}</div></details>
+  </article>`;
+}
+
+function renderArtSprintGroups(groups,session){
+  return groups.map(group=>{
+    let previousSection=null;
+    return `<section class="sprint-group"><h3>${escapeStudyText(group.title)}<span>${group.cards.length} 张</span></h3>
+      ${group.cards.map(card=>{
+        const heading=previousSection===card.section?'':`<h4 class="sprint-section-title">${escapeStudyText(card.section)}</h4>`;
+        previousSection=card.section;
+        return heading+renderArtSprintCard(card,session,false);
+      }).join('')}</section>`;
+  }).join('');
+}
+
+function renderArtSprintMakeup(){
+  const cards=getArtSprintReview(12,false);
+  return `<summary>第 4 轮 · 易错补背 ${cards.length} / 12 张</summary>
+    ${cards.length?cards.map(card=>renderArtSprintCard(card,'18-extra',true)).join(''):'<p>标记下方的易错卡后，清单会自动更新。</p>'}`;
+}
+
+function renderArtSprint(){
+  if(artSprintSelected===null)artSprintSelected=getArtSprintDefaultDate();
+  const plan=artSprintPlan.find(item=>item.day===artSprintSelected);
+  const catalog=getArtSprintCatalog();
+  const total=catalog.reduce((count,chapter)=>count+chapter.cards.length,0);
+  const groups=plan.all?catalog.filter(chapter=>plan.day!=='all'||artSprintChapter==='all'||chapter.index===Number(artSprintChapter)):
+    (plan.groups||[]).map(([index,start,end])=>{
+      const chapter=catalog.find(item=>item.index===index);
+      return {title:chapter.title,cards:chapter.cards.slice(start-1,end)};
+    });
+  const review=plan.review?getArtSprintReview(plan.review,true):[];
+  const count=review.length||groups.reduce((sum,group)=>sum+group.cards.length,0);
+  return `<main class="sprint-page">
+    <header class="sprint-header"><h1>考前冲刺</h1><p>12 月 19 日考试 · ${catalog.length} 章 ${total} 张讲义卡 · 三轮背诵＋易错补背</p></header>
+    <nav class="sprint-dates" aria-label="冲刺日期">${artSprintPlan.map(item=>`<button type="button" data-sprint-day="${item.day}" aria-pressed="${item===plan}">${item.day==='all'?'全部讲义':'12 月 '+item.day+' 日'}</button>`).join('')}</nav>
+    <div class="sprint-plan"><div><h2>${plan.title}</h2>${plan.task?`<p>${plan.task}</p>`:''}</div>
+      <p class="sprint-count" aria-live="polite" data-sprint-count>${count} 张</p>
+    </div>
+    ${plan.day==='all'?`<label class="sprint-filter">按章节查看<select data-sprint-chapter><option value="all">所有章节</option>${catalog.map(chapter=>`<option value="${chapter.index}"${Number(artSprintChapter)===chapter.index?' selected':''}>${escapeStudyText(chapter.title)}</option>`).join('')}</select></label>`:''}
+    ${plan.day===18?`<details class="sprint-makeup">${renderArtSprintMakeup()}</details>`:''}
+    <div class="sprint-list">${review.length?review.map(card=>renderArtSprintCard(card,plan.day,true)).join(''):renderArtSprintGroups(groups,plan.day)}</div>
+    </main>`;
+}
+
+function updateArtSprintCount(){
+  const label=document.querySelector('[data-sprint-count]');
+  if(!label)return;
+  const cards=document.querySelectorAll('.sprint-list [data-sprint-card]');
+  const done=Array.from(cards).filter(card=>card.querySelector('[data-sprint-mark=done]').getAttribute('aria-pressed')==='true').length;
+  label.textContent=cards.length+' 张 · 已背 '+done+' 张';
+}
+
+const artSprintContent=document.getElementById('content');
+artSprintContent.addEventListener('click',event=>{
+  const date=event.target.closest('[data-sprint-day]');
+  if(date){
+    artSprintSelected=date.dataset.sprintDay==='all'?'all':Number(date.dataset.sprintDay);
+    render();
+    document.querySelector('[data-sprint-day="'+artSprintSelected+'"]').focus({preventScroll:true});
+    return;
+  }
+  const button=event.target.closest('[data-sprint-mark]');
+  if(!button)return;
+  const card=button.closest('[data-sprint-card]');
+  const key=card.dataset.sprintCard;
+  const session=card.dataset.sprintSession;
+  const weak=button.dataset.sprintMark==='weak';
+  const marks=weak?artSprintProgress.weak:(artSprintProgress.done[session]||(artSprintProgress.done[session]={}));
+  const on=!marks[key];
+  if(on)marks[key]=weak?Date.now():true;
+  else delete marks[key];
+  try{localStorage.setItem(artSprintStorageKey,JSON.stringify(artSprintProgress));}catch(error){}
+  for(const other of document.querySelectorAll('[data-sprint-card="'+key+'"]')){
+    if(!weak&&other.dataset.sprintSession!==session)continue;
+    const control=other.querySelector('[data-sprint-mark="'+button.dataset.sprintMark+'"]');
+    control.setAttribute('aria-pressed',String(on));
+    control.textContent=weak?(on?'已标易错':'标记易错'):(on?'已背过':'标记背过');
+  }
+  const makeup=weak&&document.querySelector('.sprint-makeup');
+  if(makeup){
+    const restoreFocus=makeup.contains(button);
+    makeup.innerHTML=renderArtSprintMakeup();
+    if(restoreFocus)makeup.querySelector('summary').focus({preventScroll:true});
+  }
+  updateArtSprintCount();
+});
+artSprintContent.addEventListener('change',event=>{
+  if(!event.target.matches('[data-sprint-chapter]'))return;
+  artSprintChapter=event.target.value;
+  render();
+  document.querySelector('[data-sprint-chapter]').focus({preventScroll:true});
+});
+
 function render({ selectorLeft, revealChapter = false } = {}) {var _document$querySelect;
   selectorLeft !== null && selectorLeft !== void 0 ? selectorLeft : selectorLeft = (_document$querySelect = document.querySelector('.chapter-selector')) === null || _document$querySelect === void 0 ? void 0 : _document$querySelect.scrollLeft;
   const content = document.getElementById('content');
@@ -6985,6 +7195,7 @@ function render({ selectorLeft, revealChapter = false } = {}) {var _document$que
     case 'home':html = renderHome();break;
     case 'chapter':html = renderChapter();break;
     case 'supplement':html = renderArtSupplement();break;
+    case 'sprint':html = renderArtSprint();break;
     case 'search':html = renderSearch();break;
     case 'favorites':html = renderFavorites();break;
     case 'random':html = renderRandom();break;
@@ -7000,6 +7211,7 @@ function render({ selectorLeft, revealChapter = false } = {}) {var _document$que
   if(activeSupplementSource)closeSupplementSource(false);
   if(supplementCanvasObserver)supplementCanvasObserver.disconnect();
   content.innerHTML = html;
+  if(state.page==='sprint')updateArtSprintCount();
   if (state.page === 'chapter' && chapterSubTab === 'handout' && handoutDoodleHistory.size) {
     for (const card of content.querySelectorAll('[data-hc-doodle-key]')) {
       if (handoutDoodleHistory.has(card.dataset.hcDoodleKey)) attachHandoutDoodle(card).redraw();

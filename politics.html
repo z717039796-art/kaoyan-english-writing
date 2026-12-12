@@ -496,6 +496,58 @@ main{padding-bottom:48px}.mast{min-height:68px}.menu a{padding-top:18px;padding-
 .site-return:hover{text-decoration:underline}
 @media(max-width:720px){.site-return{order:1;padding:4px}}
 </style>
+<style>
+
+.hero+section .subject-card{border-radius:12px;transition:transform .18s ease,box-shadow .18s ease,border-color .18s ease}
+.hero+section .subject-card strong{line-height:1.45}
+.hero+section .subject-card .tiny{font-variant-numeric:tabular-nums}
+@media(hover:hover){
+  .subject-card:hover{transform:translateY(-2px);box-shadow:0 6px 16px #17382812;border-color:var(--green)}
+}
+.study-comparison .mindmap-tools .button,.compare-material-head .button{border-radius:8px;min-height:38px}
+.compare-material-scroll .compare-paragraph{line-height:1.85;overflow-wrap:anywhere}
+@media(max-width:720px){
+  .mast .menu a,.mast .site-return,.mast .profile{min-height:42px;display:inline-flex;align-items:center;justify-content:center}
+  .hero+section .subject-card{padding:9px 3px;min-height:103px}
+  .hero+section .subject-card img{height:39px;width:68px}
+  .hero+section .subject-card .tiny{font-size:12px}
+  .study-comparison .mindmap-tools .button,.compare-material-head .button{min-height:41px}
+}
+
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto!important}
+  *,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important;animation-iteration-count:1!important}
+}
+</style>
+<style>
+
+.hero{border:1px solid #d6ddcf;border-radius:18px;margin-top:18px;overflow:hidden;background:linear-gradient(110deg,#e9efe1 0%,#f7f5eb 63%,#efe9d8)}
+.hero-copy{padding:34px 0 34px 3.5%}
+.hero-picture{right:2%;height:100%}
+.hero h1{font-size:clamp(37px,3.8vw,53px);letter-spacing:.04em}
+.hero .continue{line-height:1.65}
+.hero .button.primary{border-radius:9px}
+.hero+section .section-label{font-size:clamp(22px,2vw,28px);margin:25px 0 14px}
+.hero+section .subject-card{padding:16px 6px 14px;border-color:#cdd6c9;background:#fffdf6}
+.hero+section .subject-card img{height:66px;width:103px;margin-bottom:6px}
+.hero+section .subject-card strong{font-size:20px}
+.hero+section .subject-card .tiny{margin-top:4px;color:#536a5a}
+.home-pair .home-detail{border-radius:13px}
+.home-detail .box-head{padding:12px 18px}
+.home-detail[open] .box-head{border-bottom:1px solid var(--line)}
+@media(max-width:720px){
+ .hero{margin-top:12px;border-radius:14px}
+ .hero-copy{padding:18px 13px;max-width:100%}
+ .hero h1{font-size:clamp(23px,6.6vw,31px);letter-spacing:0}
+ .hero .continue{max-width:73%;font-size:13px;text-wrap:balance}
+ .hero-picture{right:0;width:33%;height:100px}
+ .hero+section .section-label{margin:17px 0 10px}
+ .hero+section .subject-card{padding:9px 2px}
+ .hero+section .subject-card strong{font-size:16px}
+ .hero+section .subject-card img{width:70px;height:42px;margin-bottom:3px}
+ .home-detail .box-head{padding:9px 12px}
+}
+</style>
 </head>
 <body>
 <header class="mast frame">

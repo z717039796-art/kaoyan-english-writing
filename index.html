@@ -168,6 +168,69 @@ a:focus-visible { outline: 3px solid var(--rust); outline-offset: 4px; }
 .entry-card--politics .entry-artwork { background: #e4ece0; }
 .entry-card--politics .entry-artwork img { object-fit: contain; object-position: right bottom; }
 </style>
+<style>
+
+.hero{padding-block:clamp(22px,3vw,40px)}
+.hero h1{font-size:clamp(44px,5.2vw,76px)}
+.entry-card{transition:box-shadow .2s ease,transform .2s ease}
+@media(hover:hover){
+  .entry-card:hover{transform:translateY(-3px);box-shadow:0 8px 20px #49361616}
+}
+@media(min-width:801px){
+  .entry-grid{min-height:clamp(435px,53vh,540px)}
+  .entry-card--small .entry-copy{min-height:136px}
+}
+@media(max-width:800px){
+  .hero{padding:19px 0;gap:13px}
+  .hero h1{font-size:clamp(32px,9vw,48px)}
+  .hero-intro{font-size:16px;line-height:1.55;margin-top:6px}
+  .countdown{padding:10px 16px;border-radius:16px}
+  .countdown-number{font-size:39px}
+  .entry-card--art .entry-artwork{aspect-ratio:2.85}
+  .entry-card--art .entry-name{font-size:27px}
+  .entry-card--small .entry-copy{min-height:125px;padding-block:12px}
+  .entry-card--art .entry-copy{padding-block:12px}
+}
+
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto!important}
+  *,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important;animation-iteration-count:1!important}
+}
+</style>
+<style>
+
+body{background:#f8f6ef;color:#20362f}
+.frame{max-width:1280px}
+.masthead{min-height:68px;padding-inline:0;border-color:#a9b3a6}
+.hero{padding:clamp(24px,3vw,42px) 0}
+.hero-intro{color:#526459;letter-spacing:.025em}
+.hero-intro span{display:inline}
+.hero h1{font-size:clamp(42px,4.6vw,67px);letter-spacing:.05em}
+.countdown{transform:none;background:#efe8d7;border:1px solid #e3d7be;display:grid;grid-template-columns:1fr auto;align-items:center;width:auto;gap:4px 22px;padding:16px 22px;border-radius:16px}
+.countdown{min-height:0;align-content:center}
+.countdown-reading{grid-column:2;grid-row:1/3;align-self:center}
+.countdown-label,.countdown-dates{font-size:16px}
+.countdown-number{font-size:52px}
+.entry-title{font-size:clamp(21px,2vw,27px);margin-bottom:16px}
+.entry-title::after{background:#c3caba}
+.entry-card{background:#fffdf7;border-color:#c8cdbf;border-radius:18px;box-shadow:0 4px 12px #233b2e06}
+.entry-card--art .entry-copy{background:#edf0e5}
+.entry-code{letter-spacing:.09em;font-size:12px}
+.entry-desc{font-size:clamp(14px,1.2vw,17px);color:#465a50}
+.entry-card--small .entry-name{font-size:clamp(21px,2vw,30px)}
+.entry-card--art .entry-name{font-size:clamp(28px,2.7vw,38px)}
+.entry-card--small .entry-copy{padding-block:17px}
+.entry-card--small .entry-arrow{width:33px;height:33px;border-color:#95a69b}
+@media(min-width:721px){.entry-grid{gap:16px;min-height:440px}.entry-card--art .entry-artwork{min-height:0}}
+@media(max-width:720px){
+ .masthead{min-height:57px}.hero{padding:18px 0;gap:14px}.hero h1{font-size:clamp(31px,9vw,41px)}
+ .hero-intro{font-size:14px;letter-spacing:0}.hero-intro span{display:inline}
+ .countdown{width:100%;padding:10px 15px;gap:2px 9px}.countdown-number{font-size:40px}
+ .countdown-label,.countdown-dates{font-size:14px}.entry-card--small .entry-copy{padding-block:12px}
+ .entry-card--small .entry-name{font-size:clamp(18px,5.3vw,23px)}
+ .entry-code{font-size:10px;letter-spacing:.04em}.entry-card--small .entry-desc{font-size:13px}
+}
+</style>
 </head>
 <body>
 <header class="masthead frame">

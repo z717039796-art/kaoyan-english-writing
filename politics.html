@@ -547,6 +547,31 @@ main{padding-bottom:48px}.mast{min-height:68px}.menu a{padding-top:18px;padding-
  .hero+section .subject-card img{width:70px;height:42px;margin-bottom:3px}
  .home-detail .box-head{padding:9px 12px}
 }
+
+.study-workspace .rail .study-search-label{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)}
+.study-workspace .rail-inner{overflow:hidden;max-height:none}
+.study-workspace .rail #study-search{margin:0 0 8px;min-height:36px;font-size:14px;background:#fffef9}
+.study-workspace .rail #rail-content{border:0;overflow:visible;max-height:none}
+#rail-content .subject-pick{width:100%;height:39px;padding:0 9px;border:1px solid #cbd8c9;background:#eaf0e6;color:#194936;border-radius:7px;font:600 15px var(--body);cursor:pointer}
+.study-workspace .rail .topic-scroll{overflow:auto;max-height:calc(100vh - 226px);overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#bdcbbb transparent;margin-top:7px;padding-right:3px}
+.study-workspace .rail .chapter-link{align-items:center;min-height:41px;padding:8px 6px;border:0;border-bottom:1px solid #e3e6dc;border-radius:0;font-size:14px;color:#354c41;line-height:1.5}
+.study-workspace .rail .chapter-link[aria-current]{color:#124c36;background:transparent;font-weight:750}
+.study-workspace .rail .chapter-link small{font-size:12px;color:#657668}
+.study-workspace .rail .rail-items{border:0;margin:2px 0 8px;padding:0}
+.study-workspace .rail .topic-set>summary{background:transparent;font-size:13px;color:#53685b;padding:8px 6px;min-height:36px;justify-content:flex-start}
+.study-workspace .rail .topic-set>summary:after{margin-left:auto;transform:rotate(-45deg) scale(.75)}
+.study-workspace .rail .topic-set[open]>summary:after{transform:rotate(45deg) scale(.75)}
+.study-workspace .rail .topic-set[open]>summary{color:#1e543e}
+.study-workspace .rail .item-link{display:flex;align-items:baseline;gap:8px;margin:1px 0 1px 5px;padding:8px 6px 8px 9px;border:0;border-left:2px solid #d9e1d6;border-radius:0 6px 6px 0;line-height:1.5;font-size:14px;color:#48594f}
+.study-workspace .rail .item-link small{font:12px/1.5 Arial;color:#79877e;min-width:15px}
+.study-workspace .rail .item-link[aria-current=location],.study-workspace .rail .chapter-link.solo[aria-current]{background:#e1ede3;color:#104932;border-left:3px solid #246346;font-weight:700}
+.study-workspace .rail .item-link[aria-current] small{color:#19563c}
+.study-workspace .rail .link:hover{background:#edf1e8}
+.study-workspace .rail .topic-scroll h3{background:#edf2e9;color:#26523f;padding:7px}
+@media(min-width:1120px){.workspace.study-workspace{grid-template-columns:clamp(236px,19vw,284px) minmax(0,1fr)}}
+@media(max-width:1119px){.study-workspace.lecture-view .rail[open]{overflow:visible}
+.study-workspace.lecture-view .rail[open]>.rail-inner{position:absolute;left:-1px;right:-1px;top:100%;background:var(--sheet);border:1px solid #cbd8c9;border-radius:0 0 10px 10px;box-shadow:0 10px 18px #19362919}
+.study-workspace .rail .topic-scroll{max-height:36vh}.study-workspace .rail[open] .rail-inner{max-height:none}.study-workspace .rail #study-search{font-size:16px}.study-workspace .rail .item-link{min-height:42px}}
 </style>
 </head>
 <body>
@@ -661,42 +686,80 @@ function home(){
  return '<section class="hero"><picture class="hero-picture"><source media="(max-width:720px)" srcset="'+art.heroMobile+'"><img class="hero-art" src="'+art.hero+'" width="1440" height="1000" alt="" decoding="async"></picture><div class="hero-copy"><h1>今天，学一点政治</h1><p class="continue">'+(state.last?'上次学到：':'建议从这里开始：')+esc(r.title.split('/')[0])+'</p><a class="button primary" href="'+path(c,r,lastMode)+'">继续学习'+icon('arrow')+'</a></div></section><section><h2 class="section-label">'+icon('book')+' 科目索引</h2><div class="subject-index">'+sub+'</div></section><div class="home-pair">'+homeDetail(icon('calendar')+' 今日任务',tasks(),'task')+homeDetail(icon('bars')+' 学习进度','<div class="summary"><strong>'+percent(done,chapters.length)+'%</strong>'+meter(percent(done,chapters.length))+'</div><p class="tiny">已学 '+done+' / '+chapters.length+' 章</p><p class="tiny">已练 '+number(state.attempts)+' / '+questions.length+' 题</p><a class="text-link" href="#progress">查看学习记录 →</a>','progress')+'</div>'
 }
 function subjectOptions(selected,keys){return (keys||Object.keys(names)).map(function(k){return '<option value="'+k+'"'+(k===selected?' selected':'')+'>'+names[k]+'</option>'}).join('')}
-function railBody(subject,group,lecture){
- var key=ui.studySearch.trim().toLowerCase(),rt=route(),active=chapterById[rt.a]||chapterById[state.last&&state.last.cid]||defaultChapter,g='',hits=0;
- var out=chapters.filter(function(c){return c.subject===subject&&(!group||c.group===group)}).map(function(c){
-  var rows=key?c.items.filter(function(r){return [r.title,r.question,r.answer,(material.maps&&material.maps[r.id]||[]).map(function(m){return m.nodes.map(function(n){return n.text}).join(' ')}).join(' ')].join(' ').toLowerCase().indexOf(key)>=0}):[];
-  var match=c.title.toLowerCase().indexOf(key)>=0;
-  if(key&&!match&&!rows.length)return '';
-  var heading=g===c.group?'':'<h3>'+esc(c.group)+'</h3>';g=c.group;hits++;
-  var a=heading+'<a class="link chapter-link" '+(active===c?'aria-current="true" ':'')+'href="'+path(c)+'"><span>'+esc(c.title)+'</span><small>'+ (state.learned[c.id]?'已学':c.items.length)+'</small></a>';
-  var list=key?rows:active===c&&c.items.length>1?c.items:[];
-  var sections={'a7-1':'句式与通用素材','a7-8':'主题句 · 好处和做法','a7-22':'关系句','a7-29':'答题模板与总图'};
-  var section='';
-  if(list.length)a+='<div class="rail-items">'+list.map(function(r){
-   var heading='';
-   if(c.id==='a7'){
-    var number=Number(r.id.slice(3)),groupId=number<8?'a7-1':number<22?'a7-8':number<29?'a7-22':'a7-29';
-    if(section!==groupId){section=groupId;heading='<h4 class="rail-item-group">'+sections[groupId]+'</h4>'}
-   }
-   var current=active===c&&byItem(c,rt.b||state.last&&state.last.rid)===r;
-   var slug=rt.origin&&rt.origin.split('/').pop(),origin=slug==='quiz'?'practice':slug;
-   var mode=rt.mode==='recall'?'recall':lecture&&active===c?'read':'';
-   return heading+'<a class="link item-link" data-study-link="'+esc(r.id)+'" '+(current?'aria-current="location" ':'')+'href="'+path(c,r,mode,origin)+'">'+esc(r.title)+'</a>'
-  }).join('')+'</div>';
-  return a
- }).join('');
- return hits?out:''
+
+var railNames={
+ a7:['背景开头','地位开头','观点句','解释句','人民需要','发展需要','现代化需要','中国式现代化','高质量发展','科技创新与基础研究','新质生产力','产业发展','新发展格局与统一大市场','改革与制度','对外开放','人民民主','文化建设','民生与共同富裕','生态文明','国家安全','党的建设','高质量发展与现代化支撑','发展与民生','发展与安全','传统、新兴与未来产业','顶层设计与问计于民','国家制度与治理能力','世界意义','第一段的事实与任务','原因、关系与做法题','主题句的三个层次','A 与 B 的关系句'],
+ a8:['全面从严治党的必要性','党建如何保障现代化','增强党性为何是根本任务','党建思想与两个结合'],
+ a9:['为民造福与政绩观','高质量发展与政绩观'],
+ a10:['科技自立自强与基础研究','两种创新深度融合','新质生产力与高质量发展','现代化产业体系的支撑作用'],
+ a11:['五年规划的制度优势','制定规划与执行落实'],
+ a24:['总体形势','国际力量对比','经济挑战与机遇','安全风险','全球问题与国际合作'],
+ a27:['亚太开放合作的必要性','十五五规划与全球机遇'],
+ a28:['大国相处与世界和平','大国良性互动的必要性','中俄美元首会晤的意义'],
+ a29:['人工智能的发展与安全','人工智能的全球合作'],
+ a30:['平等有序的世界多极化','全球南方的关键作用','中国机遇与世界经济']
+};
+function railName(c,r){
+ var special={'a3-4':'矛盾的普遍性与特殊性','a14-2':'党的优秀特质','a14-3':'跳出历史周期率的两个答案','a15-3':'党的八大与工业化背景'};
+ return special[r.id]||(railNames[c.id]||[])[c.items.indexOf(r)]||r.title
+}
+var railGroups=[];
+studySubjects.forEach(function(g){
+ chapters.forEach(function(c){
+  if(!matchesStudySubject(c,g)||railGroups.some(function(b){return b.subject===g.subject&&b.group===c.group}))return;
+  railGroups.push({subject:g.subject,group:c.group,title:/^第/.test(c.group)?c.group+'　'+(c.group==='第38题'?'当代世界经济与政治':g.title):c.group})
+ })
+});
+function railBody(g,active,lecture,key){
+ var rt=route(),now=byItem(active,rt.b||(rt.a?'':state.last&&state.last.rid||defaultItem.id));
+ var slug=rt.origin.split('/').pop(),origin=slug==='quiz'?'practice':slug;
+ return chapters.filter(function(c){return matchesStudySubject(c,g)}).map(function(c){
+  var here=c===active,all=key&&(c.title+' '+g.title).toLowerCase().indexOf(key)>=0;
+  var list=key?c.items.filter(function(r){
+   return all||[railName(c,r),r.title,r.question,r.answer,(material.maps&&material.maps[r.id]||[]).map(function(m){return m.nodes.map(function(n){return n.text}).join(' ')}).join(' ')].join(' ').toLowerCase().indexOf(key)>=0
+  }):here?c.items:[];
+  if(key&&!list.length)return '';
+  var mode=rt.mode==='recall'?'recall':rt.mode==='read'||lecture?'read':'';
+  var solo=c.items.length===1;
+  var out='<a class="link chapter-link'+(solo?' solo':'')+'" '+(here?'aria-current="true" ':'')+'href="'+path(c,c.items[0],mode,origin)+'"><span>'+esc(c.title)+'</span><small>'+(state.learned[c.id]?'已学':solo?'':c.items.length+' 项')+'</small></a>';
+  if(!list.length||solo&&!key)return out;
+  var groups=c.id==='a7'?[[1,4,'开头与基础句式'],[5,7,'三类需要'],[8,14,'主题句　发展与改革'],[15,21,'主题句　开放与治理'],[22,28,'关系与意义'],[29,32,'答题模板与总图']]:[[1,c.items.length,'']];
+  return out+'<div class="rail-items">'+groups.map(function(section){
+   var open=false,links=list.map(function(r){
+    var n=c.items.indexOf(r)+1;
+    if(n<section[0]||n>section[1])return '';
+    var current=here&&r===now;if(current)open=true;
+    return '<a class="link item-link" data-study-link="'+r.id+'" title="'+esc(r.title)+'" '+(current?'aria-current="location" ':'')+'href="'+path(c,r,mode,origin)+'"><small>'+('0'+n).slice(-2)+'</small><span>'+esc(railName(c,r))+'</span></a>'
+   }).join('');
+   if(!links||!section[2])return links;
+   return '<details class="topic-set"'+(open||key?' open':'')+'><summary>'+section[2]+'</summary>'+links+'</details>'
+  }).join('')+'</div>'
+ }).join('')
 }
 var wideStudy=window.matchMedia('(min-width: 1120px)');
-function studyDirectory(chapter,lecture){
- var searching=Boolean(ui.studySearch.trim()),groups=studySubjects.map(function(group){
-  var links=railBody(group.subject,group.group,lecture);
-  if(!links)return '';
-  var current=matchesStudySubject(chapter,group);
-  return '<details class="rail-subject-group"'+(current||searching?' open':'')+'><summary>'+esc(group.title)+'</summary><div>'+links+'</div></details>'
- }).join('');
- return groups||'<div class="blank">没有匹配的章节或考点。<br>'+button('clear-study','清除关键词')+'</div>'
+function studyDirectory(chapter,lecture,choice){
+ var key=ui.studySearch.trim().toLowerCase(),pick='',body='';
+ railGroups.forEach(function(g,i){
+  var selected=choice==null?matchesStudySubject(chapter,g):choice===i;
+  pick+='<option value="'+i+'"'+(selected?' selected':'')+'>'+esc(g.title)+'</option>';
+  if(!selected&&!key)return;
+  var html=railBody(g,chapter,lecture,key);
+  if(html)body+=(key?'<h3>'+esc(g.title)+'</h3>':'')+html
+ });
+ return (key?'':'<select class="subject-pick" aria-label="切换目录科目">'+pick+'</select>')+'<div class="topic-scroll">'+(body||'<div class="blank">没有匹配的章节或考点。<br>'+button('clear-study','清除关键词')+'</div>')+'</div>'
 }
+app.addEventListener('change',function(e){
+ if(!e.target.classList.contains('subject-pick'))return;
+ var c=chapterById[route().a]||chapterById[state.last&&state.last.cid]||defaultChapter;
+ var rail=document.getElementById('rail-content');
+ rail.innerHTML=studyDirectory(c,Boolean(app.querySelector('[data-lecture-chapter]')),Number(e.target.value));
+ rail.querySelector('select').focus({preventScroll:true});revealStudyLink()
+});
+app.addEventListener('click',function(e){
+ var a=e.target.closest('.rail .link');if(!a||e.ctrlKey||e.metaKey||e.shiftKey)return;
+ if(!wideStudy.matches)app.querySelector('.rail').open=false;
+ if(ui.studySearch){ui.studySearch='';var input=document.getElementById('study-search');input.value='';if(a.hash===location.hash)input.dispatchEvent(new Event('input',{bubbles:true}))}
+});
 function studyFigure(info){
  if(info.asset==='ginkgo'){
   return '<figure class="box diagram leaf-pair"><div class="leaves"><div>'+picture('leafGreen','leaf-art','宽扇形的灰绿银杏叶')+'<span>个性：宽叶与浅缺口</span></div><div>'+picture('leafGold','leaf-art','较窄、叶缘起伏的赭金银杏叶')+'<span>个性：窄叶与起伏叶缘</span></div></div><figcaption><strong>共性：扇形叶片</strong><br>'+esc(info.caption)+'</figcaption></figure>'
@@ -1451,7 +1514,7 @@ function learn(rt){
  var prevNext=studyAdjacentNav(c,r,isRecall?'recall':lecture?'read':'',origin);
  var group=studySubjects.find(function(subject){return matchesStudySubject(c,subject)});
  var subjectTitle=group?group.title:names[c.subject];
- var directory='<details class="rail"'+(wideStudy.matches?' open':'')+'><summary><span class="rail-label">'+icon('book')+'章节目录</span><span class="rail-current">'+esc(lecture?r.title:subjectTitle+' · '+c.title)+'</span></summary>'+
+ var directory='<details class="rail"'+(wideStudy.matches?' open':'')+'><summary><span class="rail-label">'+icon('book')+'章节目录</span><span class="rail-current">'+esc(lecture?railName(c,r):subjectTitle+' · '+c.title)+'</span></summary>'+
   '<div class="rail-inner"><label class="study-search-label" for="study-search">搜索章节或考点</label><input type="search" class="field" id="study-search" placeholder="搜索章节或考点" value="'+esc(ui.studySearch)+'"><div id="rail-content">'+studyDirectory(c,lecture)+'</div></div></details>';
  var lectureAttrs=lecture?' data-lecture-chapter="'+c.id+'" data-lecture-current="'+r.id+'"':'';
  return '<div class="workspace study-workspace'+(lecture?' lecture-view':'')+'">'+directory+'<article class="paper'+(isCompare?' study-compare':'')+'"'+lectureAttrs+'>'+backLink(rt)+pageHead(subjectTitle+' / '+c.group,lecture?c.title:diagram?'矛盾的普遍性和特殊性':r.title,'')+
@@ -1737,12 +1800,15 @@ function syncStudyDirectory(e){var rail=app.querySelector('.rail');if(rail)rail.
 if(wideStudy.addEventListener)wideStudy.addEventListener('change',syncStudyDirectory);
 else if(wideStudy.addListener)wideStudy.addListener(syncStudyDirectory);
 function revealStudyLink(){
- var pane=app.querySelector('#rail-content');
+ var pane=app.querySelector('#rail-content .topic-scroll');
  if(!pane||!pane.clientHeight)return;
  var current=pane.querySelector('[aria-current=location]')||pane.querySelector('[aria-current=true]');
  if(!current)return;
- var group=current.closest('.rail-subject-group');
- if(group&&!group.open)group.open=true;
+ var group=current.closest('.topic-set');
+ if(group&&!ui.studySearch.trim()){
+  Array.prototype.forEach.call(pane.querySelectorAll('.topic-set[open]'),function(other){if(other!==group)other.open=false});
+  group.open=true
+ }
  var list=pane.getBoundingClientRect(), item=current.getBoundingClientRect();
  if(item.top<list.top+5)pane.scrollTop+=item.top-list.top-5;
  else if(item.bottom>list.bottom-5)pane.scrollTop+=item.bottom-list.bottom+5;
@@ -1773,7 +1839,7 @@ function scheduleLectureCurrent(){
   var lecture=app.querySelector('[data-lecture-chapter]');
   if(!lecture||lectureJump===window.pageYOffset)return;
   lectureJump=null;
-  var sections=lecture.querySelectorAll('.lecture-section'), active=sections[0], line=lectureLine()+5;
+  var sections=lecture.querySelectorAll('.lecture-section'), active=sections[0], line=lectureLine()+16;
   for(var i=0;i<sections.length;i++){
    if(sections[i].querySelector('h2').getBoundingClientRect().top>line)break;
    active=sections[i];
@@ -1795,7 +1861,7 @@ function scheduleLectureCurrent(){
   if(current)current.removeAttribute('aria-current');
   var link=app.querySelector('.rail [data-study-link="'+id+'"]');
   if(link)link.setAttribute('aria-current','location');
-  app.querySelector('.rail-current').textContent=r.title;
+  app.querySelector('.rail-current').textContent=railName(c,r);
   revealStudyLink();
   var nav=lecture.querySelector('.reader-toolbar .subnav');
   nav.outerHTML=studyModeNav(c,r,'read',origin);

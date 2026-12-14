@@ -691,12 +691,14 @@ body.chapter-view>.footer.frame{display:none}
 #app .rail>summary:after{display:none}
 @media(min-width:1120px){
  #app .study-workspace.rail-folded{grid-template-columns:60px minmax(0,1fr)}
- #app .study-workspace .rail{height:calc(100vh - var(--desk-head));min-width:0;position:sticky;top:0;margin:0;padding:28px 20px 0;background:#f1f4ec;border:0;border-right:1px solid var(--line);border-radius:0;display:flex;flex-direction:column}
- #app .rail[open] .rail-inner{padding:0;overflow:hidden;flex:1;display:flex;flex-direction:column}
+ #app .study-workspace .rail{height:calc(100vh - var(--desk-head));min-width:0;position:sticky;top:0;margin:0;--rail-pad:20px;--rail-top:28px;--rail-title:34px;--rail-gap:21px;padding:var(--rail-top) var(--rail-pad) 0;background:#f1f4ec;border:0;border-right:1px solid var(--line);border-radius:0;display:flex;flex-direction:column}
+ /* Keep the list bounded even when details inserts a non-flex content wrapper. */
+ #app .rail[open] .rail-inner{position:absolute;top:calc(var(--rail-top) + var(--rail-title) + var(--rail-gap));bottom:0;left:var(--rail-pad);right:var(--rail-pad);padding:0;overflow:hidden;min-height:0;display:flex;flex-direction:column}
+ #app .rail .rail-query{flex:none}
  #app .rail #rail-content{display:flex;flex-direction:column;min-height:0;flex:1}
  #app .rail #rail-content .subject-pick{flex:none}
- #app .rail .topic-scroll{overflow-y:auto;max-height:none;flex:1}
- #app .study-workspace .rail>summary{background:none;padding:0 4px;min-height:34px;margin-bottom:21px;justify-content:space-between}
+ #app .rail .topic-scroll{overflow-y:auto;min-height:0;max-height:none;flex:1 1 0px;scrollbar-width:thin;scrollbar-color:#99b1a0 transparent}
+ #app .study-workspace .rail>summary{background:none;padding:0 4px;min-height:var(--rail-title);margin-bottom:var(--rail-gap);justify-content:space-between}
  #app .study-workspace .rail .rail-label{font:800 23px var(--ser);color:var(--accent)}
  #app .study-workspace .rail:not([open]) .rail-label,#app .study-workspace .rail-current{display:none}
  #app .study-workspace .rail:not([open]){padding:27px 0}
@@ -705,7 +707,7 @@ body.chapter-view>.footer.frame{display:none}
 }
 @media(max-width:1460px){
  #app .study-workspace{--side:257px;--edge:25px}
- #app .study-workspace .rail[open]{padding-inline:15px}
+ #app .study-workspace .rail[open]{--rail-pad:15px}
  #app .rail .item-link{font-size:14.5px;gap:9px;margin-left:10px}
  .study-intro h1{font-size:38px}
  .study-intro .intro-leaf{max-width:315px}
@@ -723,6 +725,7 @@ body.chapter-view>.footer.frame{display:none}
 @media(max-width:1119px){
  #app .study-workspace{display:block;--edge:0;margin:13px 18px 0}
  #app .study-workspace .rail{height:auto;padding:0;margin:0;position:sticky;top:0;z-index:8;background:var(--card)}
+ #app .study-workspace .rail[open]{overflow:visible}
  #app .study-workspace .rail[open]>.rail-inner{position:absolute;left:-1px;right:-1px;top:100%;background:var(--sheet);border:1px solid #cbd8c9;border-radius:0 0 10px 10px;box-shadow:0 10px 18px #19362919;max-height:calc(100vh - 84px);overflow:auto}
  #app .study-workspace .rail>summary .j-icon{margin-left:4px}
  #app .study-workspace .rail>summary{padding:6px 12px}
@@ -730,7 +733,7 @@ body.chapter-view>.footer.frame{display:none}
  #app .rail .rail-label{font-size:17px}
  #app .rail .rail-label:after{display:none}
  #app .rail #study-search{margin-bottom:7px;font-size:16px}
- #app .rail .topic-scroll{max-height:37vh}
+ #app .rail .topic-scroll{max-height:37vh;max-height:37dvh;overflow-y:auto;-webkit-overflow-scrolling:touch}
  .study-intro .intro-leaf{height:135px}
  body.chapter-view{--desk-intro:144px;--desk-foot:69px}
 }
